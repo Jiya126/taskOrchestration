@@ -1,0 +1,232 @@
+"""Robot executor agent.
+
+Drop-in replacement for :class:`agents.builder.BuilderAgent` that turns a
+natural-language goal into *real robot skill calls* by driving the
+``lerobot_agents`` LangGraph supervisor (the team of motion / gripper / state
+specialists). It deliberately matches the Builder contract used by
+:class:`orchestration.swarm.SwarmOrchestrator`:
+
+    build(goal, task_graph, recalled_feedback) -> dict   # with "sections"
+
+so it can be swapped into the swarm without touching the surrounding governance
+loop (memory, retry, tracing, tenant isolation, event bus).
+
+The robot ``system`` is injected. In production it is a real
+``lerobot_agents.RobotAgentSystem`` (created via ``create_robot_agent_system``);
+in tests a lightweight fake with the same ``.stream(goal)`` interface is passed,
+keeping the suite offline (no LLM, no hardware).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass
+class RobotExecutorAgent:
+    """Execute a goal on the robot via an injected multi-agent ``system``.
+
+    Attributes:
+        system: Any object exposing ``stream(goal)`` that yields LangGraph-style
+            ``{node: {"messages": [...]}}`` chunks (e.g. a
+            ``lerobot_agents.RobotAgentSystem``).
+        name: Stable identifier used by the orchestrator's event log/trace.
+    """
+
+    system: Any
+    name: str = "RobotExecutorAgent"
+
+    def build(
+        self,
+        goal: str,
+        task_graph: Any,
+        recalled_feedback: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Run ``goal`` on the robot and return a Builder-shaped result dict.
+
+        Recalled reviewer feedback (from memory or a prior retry) is folded into
+        the instruction sent to the supervisor so the governance loop genuinely
+        influences execution.
+        """
+        instruction = self._compose_instruction(goal, recalled_feedback)
+
+        transcript: list[dict[str, str]] = []
+        tool_calls: list[dict[str, Any]] = []
+        tool_results: list[dict[str, str]] = []
+        tool_errors: list[str] = []
+        seen_calls: set[str] = set()
+        seen_results: set[str] = set()
+
+        for chunk in self._iter_chunks(instruction):
+            for node, update in chunk.items():
+                for message in self._messages(update):
+                    self._consume_message(
+                        node,
+                        message,
+                        transcript,
+                        tool_calls,
+                        tool_results,
+                        tool_errors,
+                        seen_calls,
+                        seen_results,
+                    )
+
+        return {
+            "goal": goal,
+            "artifact_type": "robot_execution",
+            "task_ids_used": [node.id for node in getattr(task_graph, "nodes", [])],
+            "tool_calls": tool_calls,
+            "tool_results": tool_results,
+            "tool_errors": tool_errors,
+            "transcript": transcript,
+            "sections": self._build_sections(
+                transcript, tool_calls, tool_results, tool_errors
+            ),
+        }
+
+    def _iter_chunks(self, instruction: str):
+        """Yield ``{node: update}`` chunks from the robot system.
+
+        The default supervisor stream only emits *top-level* updates, so each
+        specialist's actual skill calls stay hidden inside its subgraph. When the
+        system exposes the compiled ``supervisor`` graph we stream it with
+        ``subgraphs=True`` so the real ``ToolMessage`` results surface; otherwise
+        (e.g. an injected fake) we fall back to ``system.stream(goal)``.
+        """
+        supervisor = getattr(self.system, "supervisor", None)
+        stream = getattr(supervisor, "stream", None)
+        if callable(stream):
+            payload = {"messages": [{"role": "user", "content": instruction}]}
+            try:
+                for item in stream(payload, subgraphs=True):
+                    # subgraphs=True yields (namespace_tuple, chunk); otherwise chunk.
+                    chunk = item[1] if isinstance(item, tuple) else item
+                    if isinstance(chunk, dict):
+                        yield chunk
+                return
+            except TypeError:
+                pass  # supervisor.stream doesn't accept subgraphs -> fall back
+
+        for chunk in self.system.stream(instruction):
+            if isinstance(chunk, dict):
+                yield chunk
+
+    @staticmethod
+    def _messages(update: Any) -> list[Any]:
+        """Extract the message list from a LangGraph stream update."""
+        if isinstance(update, dict):
+            messages = update.get("messages")
+            if isinstance(messages, list):
+                return messages
+        return []
+
+    @staticmethod
+    def _is_handoff(name: str) -> bool:
+        """Supervisor routing tools, not robot skills."""
+        return name.startswith("transfer_to_") or name.startswith("transfer_back")
+
+    def _consume_message(
+        self,
+        node: str,
+        message: Any,
+        transcript: list[dict[str, str]],
+        tool_calls: list[dict[str, Any]],
+        tool_results: list[dict[str, str]],
+        tool_errors: list[str],
+        seen_calls: set[str],
+        seen_results: set[str],
+    ) -> None:
+        """Record tool calls, tool results, and content from one message.
+
+        Skill execution surfaces two ways through the supervisor stream:
+        * an ``ai`` message whose ``tool_calls`` request a skill (or a hand-off), and
+        * a ``tool`` message (``ToolMessage``) carrying the skill's return string.
+
+        Both are deduplicated by id so repeated/accumulated updates don't
+        double-count. ``transfer_to_*`` hand-off calls are ignored as routing,
+        not robot actions.
+        """
+        msg_type = getattr(message, "type", None)
+        content = getattr(message, "content", "") or ""
+
+        for call in getattr(message, "tool_calls", None) or []:
+            name = call.get("name", "?") if isinstance(call, dict) else "?"
+            if self._is_handoff(name):
+                continue
+            call_id = call.get("id") if isinstance(call, dict) else None
+            key = call_id or f"{name}:{len(tool_calls)}"
+            if key in seen_calls:
+                continue
+            seen_calls.add(key)
+            args = call.get("args", {}) if isinstance(call, dict) else {}
+            tool_calls.append({"node": node, "name": name, "args": args})
+
+        if msg_type == "tool":
+            name = getattr(message, "name", "?") or "?"
+            if not self._is_handoff(name):
+                result_id = (
+                    getattr(message, "tool_call_id", None) or f"{node}:{len(tool_results)}"
+                )
+                if result_id not in seen_results:
+                    seen_results.add(result_id)
+                    tool_results.append({"node": node, "name": name, "content": content})
+                    if self._is_error(content):
+                        tool_errors.append(f"[{name}] {content.strip()}")
+
+        if content and msg_type in {"ai", "tool"}:
+            transcript.append({"node": node, "content": content})
+
+    @staticmethod
+    def _compose_instruction(goal: str, recalled_feedback: list[str] | None) -> str:
+        """Augment the goal with prior feedback so retries/memory take effect."""
+        feedback = recalled_feedback or []
+        if not feedback:
+            return goal
+        notes = " | ".join(str(item) for item in feedback)
+        return (
+            f"{goal}\n\n"
+            "Apply these prior lessons / corrections while executing: "
+            f"{notes}"
+        )
+
+    @staticmethod
+    def _is_error(content: str) -> bool:
+        """Skills surface expected failures as ``ERROR: ...`` strings."""
+        return "ERROR:" in content
+
+    @staticmethod
+    def _build_sections(
+        transcript: list[dict[str, str]],
+        tool_calls: list[dict[str, Any]],
+        tool_results: list[dict[str, str]],
+        tool_errors: list[str],
+    ) -> list[dict[str, str]]:
+        """Render an inspectable, Reviewer-friendly summary of the run."""
+        steps = "\n".join(f"- [{item['node']}] {item['content']}" for item in transcript)
+        calls = "\n".join(
+            f"- {call['name']}({_fmt_args(call['args'])})" for call in tool_calls
+        )
+        results = "\n".join(
+            f"- {item['name']}: {item['content']}" for item in tool_results
+        )
+        action_count = max(len(tool_calls), len(tool_results))
+        if tool_errors:
+            summary = f"{len(tool_errors)} error(s): " + " ; ".join(tool_errors)
+        elif action_count:
+            summary = f"Completed {action_count} robot action(s) with no errors."
+        else:
+            summary = "No robot tools were called."
+
+        return [
+            {"title": "Executed Steps", "content": steps or "(no agent output)"},
+            {"title": "Tool Calls", "content": calls or "(none)"},
+            {"title": "Tool Results", "content": results or "(none)"},
+            {"title": "Final Summary", "content": summary},
+        ]
+
+
+def _fmt_args(args: Any) -> str:
+    if not isinstance(args, dict) or not args:
+        return ""
+    return ", ".join(f"{k}={v}" for k, v in args.items())

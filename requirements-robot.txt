@@ -1,0 +1,28 @@
+# Dependencies for the robot swarm integration (orchestration/robot_swarm.py).
+#
+# The orchestration core itself only needs the standard library. Driving the
+# in-repo lerobot_agents motion / gripper / state specialists pulls in the
+# LangGraph supervisor stack and the robot SDK.
+#
+# Install (from the repo root; lerobot_agents / lerobot_sdk live in this repo):
+#
+#   pip install -r requirements-robot.txt
+#   pip install -r lerobot_agents/requirements.txt
+#   pip install -r lerobot_sdk/requirements.txt
+#   export OPENAI_API_KEY=...        # the inner robot supervisor needs an LLM
+#
+# Then run (dry-run is the safe default; no hardware is opened):
+#
+#   export PYTHONPATH=$(pwd)
+#   python -m orchestration.robot_cli --goal "open the gripper and report the pose"
+
+# --- Orchestration framework (only the lerobot adapters/orchestration use it) ---
+langgraph>=0.2.50
+langgraph-supervisor>=0.0.9
+langchain>=0.3.0
+
+# --- LLM provider (default; swap for langchain-anthropic, langchain-ollama, ...) ---
+langchain-openai>=0.2.0
+
+# --- Robot layer (lerobot_sdk provides LeRobotArm; install its requirements too) ---
+numpy>=1.24

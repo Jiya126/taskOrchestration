@@ -1,0 +1,51 @@
+digraph RobotActivity {
+    rankdir=TB;
+    bgcolor="white";
+    labelloc="t";
+    fontname="Helvetica-Bold";
+    fontsize=22;
+    label="Core Orchestration + Robot — Run Loop (RobotSwarmOrchestrator.run)";
+    node [fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=10, color="#444444"];
+
+    start [shape=circle, label="", width=0.3, style=filled, fillcolor=black];
+    end   [shape=doublecircle, label="", width=0.3, style=filled, fillcolor=black];
+
+    node [shape=box, style="filled,rounded", penwidth=1.2];
+    prompt   [label="User submits goal\n(robot_cli · robot demo)", fillcolor="#FFF59D"];
+    accept   [label="CommanderAgent.accept_goal()\nnormalize & validate → brief", fillcolor="#FFE0B2"];
+    startrun [label="RobotSwarmOrchestrator.run()\nstart trace span · log to EventBus", fillcolor="#A5D6A7"];
+    recall   [label="MemoryAgent.recall(goal)\nfetch prior feedback", fillcolor="#E1BEE7"];
+    plan     [label="RobotPlannerAgent.plan()\nrobot TaskGraph: read state → plan motion →\nposition arm → operate gripper → verify", fillcolor="#FFAB91"];
+
+    subgraph cluster_loop {
+        label="build → review → retry loop  (RetryPolicy, max 2 attempts)";
+        labelloc="t"; fontname="Helvetica-Bold"; fontsize=12;
+        style="rounded,filled"; color="#F1F8E9";
+
+        compose  [label="RobotExecutorAgent.build()\ncompose instruction\n(fold in recalled feedback)", fillcolor="#FFAB91"];
+        supervise[label="Supervisor.stream(goal)\ndecompose & delegate", fillcolor="#80DEEA"];
+        special  [label="Specialist agents call skills\nstate_agent · motion_agent · gripper_agent", fillcolor="#B2EBF2"];
+        service  [label="RobotService\nsanitize / clamp · lock\nmove_to_joints · set_gripper · get_joints", fillcolor="#4DD0E1"];
+        robot    [label="LeRobot SO-101 Arm\nexecutes motion (hardware / dry_run)", shape=box3d, fillcolor="#B0BEC5"];
+        collect  [label="Executor collects tool_calls,\ntool_results, transcript → draft", fillcolor="#FFAB91"];
+        verify   [label="RobotStateVerifierAgent.review(draft)\napproved? (≥1 skill ran, no errors)", fillcolor="#FFCC80"];
+        decision [shape=diamond, style="filled", fillcolor="#FFF176",
+                  label="approved\nor attempts\nexhausted?"];
+        feedback [label="append feedback to\nrecalled_feedback", shape=box, style="filled,rounded", fillcolor="#F8BBD0"];
+    }
+
+    remember [label="MemoryAgent.remember()\npersist feedback + run record", shape=box, style="filled,rounded", fillcolor="#E1BEE7"];
+    result   [label="Return result\ngoal · task_graph · draft · review ·\nevent_log · trace · attempts", shape=box, style="filled,rounded", fillcolor="#A5D6A7"];
+
+    start -> prompt -> accept -> startrun -> recall -> plan -> compose;
+    compose -> supervise -> special -> service -> robot;
+    robot -> collect [label="observed state / result"];
+    collect -> verify -> decision;
+    decision -> feedback [label="no — retry"];
+    feedback -> compose [constraint=false, color="#C2185B", fontcolor="#C2185B", label="loop back"];
+    decision -> remember [label="yes"];
+    remember -> result -> end;
+
+    recall -> compose [style=dotted, color="#6A1B9A", constraint=false, label="recalled feedback"];
+}

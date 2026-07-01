@@ -1,0 +1,87 @@
+digraph RobotArchitecture {
+    rankdir=TB;
+    bgcolor="white";
+    labelloc="t";
+    fontname="Helvetica-Bold";
+    fontsize=24;
+    label="Core Orchestration + Robot — Architecture";
+    node [fontname="Helvetica", fontsize=11, style="filled,rounded", shape=box, penwidth=1.2];
+    edge [fontname="Helvetica", fontsize=9, color="#555555"];
+    compound=true;
+
+    usergoal [label="User Goal (prompt)", shape=oval, fillcolor="#FFF59D", fontsize=13, penwidth=2];
+
+    /* ---------------- Core orchestration ---------------- */
+    subgraph cluster_core {
+        label="Core Orchestration  (orchestration/)";
+        style="rounded,filled"; color="#E8F5E9"; fontname="Helvetica-Bold"; fontsize=15;
+
+        robotswarm [label="RobotSwarmOrchestrator\n(robot_swarm.py)\nsubclass of SwarmOrchestrator —\nreuses run() governance loop,\nswaps in the 3 robot workers",
+                    fillcolor="#A5D6A7", penwidth=2, fontsize=12];
+
+        subgraph cluster_gov {
+            label="Always-on governance (every run)";
+            style="rounded,filled"; color="#F1F8E9"; fontsize=11;
+            retry   [label="RetryPolicy\nbuild → review → retry", fillcolor="#C8E6C9"];
+            eventbus[label="EventBus\naudit trail of steps", fillcolor="#C8E6C9"];
+            trace   [label="TraceRecorder\nspan-based trace", fillcolor="#C8E6C9"];
+            taskgraph[label="TaskGraph", fillcolor="#C8E6C9"];
+        }
+    }
+
+    /* ---------------- Agents ---------------- */
+    subgraph cluster_agents {
+        label="Agents  (agents/)";
+        style="rounded,filled"; color="#FFF3E0"; fontname="Helvetica-Bold"; fontsize=15;
+
+        commander [label="CommanderAgent\naccept & normalize goal", fillcolor="#FFE0B2"];
+        rplanner  [label="RobotPlannerAgent\nrobot task graph", fillcolor="#FFAB91"];
+        rexec     [label="RobotExecutorAgent\ndrive robot, collect results", fillcolor="#FFAB91"];
+        rverify   [label="RobotStateVerifierAgent\napprove / feedback", fillcolor="#FFAB91"];
+        memory    [label="MemoryAgent\nrecall / remember", fillcolor="#FFE0B2"];
+    }
+
+    /* ---------------- Memory ---------------- */
+    memstore [label="MemoryStore (JSON)\nshared_state.json\n+ run history", fillcolor="#E1BEE7", fontsize=11];
+
+    /* ---------------- Robot control layer ---------------- */
+    subgraph cluster_lerobot {
+        label="Robot Control Layer  (lerobot_agents/)";
+        style="rounded,filled"; color="#E0F7FA"; fontname="Helvetica-Bold"; fontsize=15;
+
+        supervisor [label="Supervisor\nroutes goal, delegates via hand-off",
+                    fillcolor="#80DEEA", penwidth=2, fontsize=12];
+
+        subgraph cluster_specialists {
+            label="Specialist agents (+ skills)";
+            style="rounded,filled"; color="#E0F2F1"; fontsize=11;
+            state   [label="state_agent\nread joints / TCP", fillcolor="#B2EBF2"];
+            motion  [label="motion_agent\njoint / IK / poses", fillcolor="#B2EBF2"];
+            gripper [label="gripper_agent\nopen / close / set", fillcolor="#B2EBF2"];
+        }
+    }
+
+    robotservice [label="RobotService\n(robot_service.py)\nthread-safe single hardware owner\nsanitize / clamp targets · dry_run",
+                  fillcolor="#4DD0E1", penwidth=2, fontsize=12];
+
+    subgraph cluster_sdk {
+        label="lerobot_sdk";
+        style="rounded,filled"; color="#ECEFF1"; fontname="Helvetica-Bold"; fontsize=13;
+        arm [label="LeRobotArm\nkinematics · motors · poses", fillcolor="#CFD8DC"];
+        hw  [label="LeRobot SO-101 Arm\n(hardware or dry-run sim)", shape=box3d, fillcolor="#B0BEC5"];
+    }
+
+    /* ---------------- Edges ---------------- */
+    usergoal -> robotswarm [penwidth=2, color="#33691E"];
+
+    robotswarm -> commander [lhead=cluster_agents, penwidth=1.6, color="#E65100"];
+    robotswarm -> retry [style=dotted]; robotswarm -> eventbus [style=dotted];
+    robotswarm -> trace [style=dotted]; robotswarm -> taskgraph [style=dotted];
+
+    memory -> memstore [color="#6A1B9A"];
+
+    rexec -> supervisor [lhead=cluster_lerobot, penwidth=2, color="#006064", label="stream(goal)"];
+    supervisor -> state; supervisor -> motion; supervisor -> gripper;
+    state -> robotservice [ltail=cluster_specialists, penwidth=1.6, color="#00838F"];
+    robotservice -> arm -> hw [penwidth=1.6];
+}

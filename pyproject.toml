@@ -1,0 +1,11 @@
+[project]
+name = "agent-orchestration-playground"
+version = "0.1.0"
+description = "Deterministic commander-worker multi-agent orchestration playground."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Aditya" }]
+dependencies = []
+
+[project.scripts]
+robot-swarm = "orchestration.robot_cli:main"

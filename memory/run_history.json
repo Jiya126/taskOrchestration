@@ -1,0 +1,227 @@
+[
+  {
+    "run_id": "2734b927-0ff1-41b8-b812-a81684f5676f",
+    "timestamp": "2026-06-18T12:23:06.098871+00:00",
+    "goal": "Open the gripper, then report the current joint angles.",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 6,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "8eea82c2-30da-4463-9304-c51f9ef2f315",
+    "timestamp": "2026-06-18T12:25:01.968441+00:00",
+    "goal": "open the gripper, then report the joint angles",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "4c46e5b5-6c78-41df-a1ed-ec2afa02d233",
+    "timestamp": "2026-06-18T12:25:50.486536+00:00",
+    "goal": "Open the gripper, move the arm to the home pose, then report the joint angles.",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "3a000b0f-84d0-4a7f-af2a-2e44ef499e65",
+    "timestamp": "2026-06-18T12:30:24.088054+00:00",
+    "goal": "open the gripper, then report the joint angles",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "ea914191-b86b-4019-9a15-a970ea105178",
+    "timestamp": "2026-06-18T12:30:51.728784+00:00",
+    "goal": "close the gripper, then report the joint angles",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "c6d611ee-ae2d-4c0b-b01c-df02a1e3b0ca",
+    "timestamp": "2026-06-18T12:34:14.023419+00:00",
+    "goal": "Open the gripper, move the arm to the home pose, then report the joint angles.",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "f1890b3e-9d94-46d0-a561-f09713f4c301",
+    "timestamp": "2026-06-18T12:36:42.854615+00:00",
+    "goal": "move the shoulder joint to 45 degreres clock wise",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 6,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "eb5b1514-5220-4f5b-b9f5-b0edd750015a",
+    "timestamp": "2026-06-18T12:37:07.588462+00:00",
+    "goal": "move the shoulder joint to 45 degreres anti-clockwise",
+    "approved": true,
+    "event_count": 16,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "e1c36890-b621-440e-b020-a6b716fa4ead",
+    "timestamp": "2026-06-18T12:37:26.846205+00:00",
+    "goal": "open the gripper",
+    "approved": true,
+    "event_count": 24,
+    "task_count": 6,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "9b0b99d7-7115-40d4-bf83-760d385ca74b",
+    "timestamp": "2026-06-18T12:37:38.573108+00:00",
+    "goal": "close the gripper",
+    "approved": true,
+    "event_count": 32,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "300c1c6d-b552-4f81-a6de-a2a7b623704f",
+    "timestamp": "2026-06-18T12:46:15.633622+00:00",
+    "goal": "what joints do you have in robot?",
+    "approved": false,
+    "event_count": 43,
+    "task_count": 6,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "a004d9fa-f890-4c84-b888-6da7ad44dfa3",
+    "timestamp": "2026-06-18T12:46:46.745604+00:00",
+    "goal": "move the wrist joint 45 degree",
+    "approved": true,
+    "event_count": 51,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "c1e15970-b863-468c-86ca-e83b49106169",
+    "timestamp": "2026-06-18T13:30:17.705861+00:00",
+    "goal": "save this current pose as test1",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 6,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "efa96687-1983-491f-835c-13f4580cd46e",
+    "timestamp": "2026-06-18T13:30:31.367345+00:00",
+    "goal": "take it to home",
+    "approved": true,
+    "event_count": 16,
+    "task_count": 6,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "ad9d39e4-bce1-440d-acf5-8e65b73ab9ea",
+    "timestamp": "2026-06-18T13:30:48.711979+00:00",
+    "goal": "taketake it to test named pose",
+    "approved": true,
+    "event_count": 24,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "0808c5cc-5083-43e6-a8c5-1dbb83e76467",
+    "timestamp": "2026-06-18T13:32:06.525970+00:00",
+    "goal": "move the robot 10cm up from current pose",
+    "approved": false,
+    "event_count": 35,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "369f528d-82ac-4a97-89b3-8fb81b4445bf",
+    "timestamp": "2026-06-18T13:33:19.115294+00:00",
+    "goal": "open the gripper",
+    "approved": false,
+    "event_count": 46,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "760c2435-10df-4087-85da-195fabb46c87",
+    "timestamp": "2026-06-18T13:34:59.912056+00:00",
+    "goal": "take it to test pose",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "dc2f7322-31cf-4420-ab87-d310d127f5dd",
+    "timestamp": "2026-06-18T13:36:03.878649+00:00",
+    "goal": "mvoe the robot up 10cm",
+    "approved": true,
+    "event_count": 22,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "fe00cf75-eeec-4c71-9d5a-6fa201df0ee4",
+    "timestamp": "2026-07-01T11:59:10.996004+00:00",
+    "goal": "Create a landing page outline for an AI consulting service.",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 6
+  },
+  {
+    "run_id": "519eb0f5-2ab7-4be4-bba4-1533cb54cd7a",
+    "timestamp": "2026-07-01T12:03:23.016418+00:00",
+    "goal": "save this current joint angle as home",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "bf38cbd8-7874-4006-828d-8a62c7d1d20d",
+    "timestamp": "2026-07-01T12:04:00.632202+00:00",
+    "goal": "move the robot's base joint by 60 degrees clockwise",
+    "approved": true,
+    "event_count": 16,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "5ea35483-02b7-4f01-b944-1b15f6ed08b8",
+    "timestamp": "2026-07-01T12:05:06.304438+00:00",
+    "goal": "the robot's shoulder pan joint by 60 degrees",
+    "approved": true,
+    "event_count": 24,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "1cd5b1cc-4e53-411f-bce7-1edff25efead",
+    "timestamp": "2026-07-01T12:06:49.663543+00:00",
+    "goal": "move the robot's base joint by 60 degrees anti-clockwise",
+    "approved": true,
+    "event_count": 35,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "02ab477b-59b7-4a56-bbd8-177d62cffdf1",
+    "timestamp": "2026-07-01T12:10:23.140900+00:00",
+    "goal": "move the robot to joint angles named home",
+    "approved": false,
+    "event_count": 46,
+    "task_count": 7,
+    "draft_section_count": 4
+  }
+]
