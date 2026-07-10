@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from agents.builder import BuilderAgent
 from agents.commander import CommanderAgent
@@ -25,6 +25,25 @@ from orchestration.tracing import TraceRecorder
 
 
 @dataclass
+class RunContext:
+    """Accumulator of what one orchestration run knew and did.
+
+    Assembled from data ``run()`` already has locally, then handed to the
+    optional ``post_task_hook`` (e.g. the memory collector).
+    """
+
+    goal: str = ""
+    normalized_brief: str = ""
+    injected_memory_ids: list[str] = field(default_factory=list)
+    robot_config_digest: dict[str, Any] = field(default_factory=dict)
+    telemetry: list[dict[str, Any]] = field(default_factory=list)
+    trace_id: str = ""
+    structured_run_id: str = ""
+    tenant_id: str = ""
+    attempts: int = 1
+
+
+@dataclass
 class SwarmOrchestrator:
     """Coordinate commander, planner, builder, reviewer, and memory agents."""
 
@@ -38,6 +57,7 @@ class SwarmOrchestrator:
             tenant=Tenant(name="default-tenant")
         )
     )
+    post_task_hook: Callable[[RunContext, dict[str, Any]], Any] | None = None
 
     def __post_init__(self) -> None:
         """Initialize deterministic orchestration components."""
@@ -176,7 +196,24 @@ class SwarmOrchestrator:
             attempts=attempts,
         )
 
-        return self._complete_run(result, review)
+        result = self._complete_run(result, review)
+
+        if self.post_task_hook is not None:
+            run_context = RunContext(
+                goal=brief["goal"],
+                normalized_brief=brief.get("success_criteria", ""),
+                trace_id=self.trace_recorder.trace_id,
+                structured_run_id=self.structured_logger.run_id,
+                tenant_id=self.tenant_context.tenant.tenant_id,
+                attempts=attempts,
+            )
+            self._augment_run_context(run_context)
+            self.post_task_hook(run_context, result)
+
+        return result
+
+    def _augment_run_context(self, run_context: RunContext) -> None:
+        """Subclass hook to enrich the run context (e.g. robot telemetry)."""
 
     async def arun(self, goal: str) -> dict[str, Any]:
         """Run the orchestration loop through an async-compatible entrypoint."""

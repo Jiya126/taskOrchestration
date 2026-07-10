@@ -79,6 +79,9 @@ def main() -> None:
     parser.add_argument("--model", default=None, help="LLM model name")
     parser.add_argument("--provider", default=None, help="LLM provider (openai, anthropic, ...)")
     parser.add_argument("--json", action="store_true", help="Print the full JSON result")
+    parser.add_argument("--feedback", choices=["noop", "cli"], default="noop",
+                        help="Human feedback prompter for memory bundles "
+                             "(cli = interactive rating prompt after each run)")
 
     dry = parser.add_mutually_exclusive_group()
     dry.add_argument("--dry-run", dest="dry_run", action="store_true", default=None,
@@ -92,7 +95,7 @@ def main() -> None:
     mode = "DRY-RUN (simulated)" if config.robot.dry_run else f"REAL HARDWARE on {config.robot.port}"
     print(f"Initializing robot swarm orchestrator... [{mode}]")
 
-    orchestrator = RobotSwarmOrchestrator(robot_config=config)
+    orchestrator = RobotSwarmOrchestrator(robot_config=config, feedback=args.feedback)
     try:
         if args.goal:
             _run_goal(orchestrator, args.goal, args.json)

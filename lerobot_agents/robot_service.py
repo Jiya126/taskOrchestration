@@ -14,6 +14,7 @@ the :mod:`lerobot_agents.capabilities` layer.
 from __future__ import annotations
 
 import threading
+from datetime import datetime, timezone
 from typing import Optional
 
 from lerobot_sdk import ALL_JOINTS, ARM_JOINTS, GRIPPER_JOINT, LeRobotArm, TCPPose
@@ -49,6 +50,11 @@ class RobotService:
 
         # Simulated joint state for dry-run mode (degrees; gripper 0-100).
         self._sim: dict[str, float] = {name: 0.0 for name in ALL_JOINTS}
+
+        # Telemetry ring: commanded-vs-achieved per motion, drained per run.
+        # In dry-run delta is 0 unless a safety clamp fires; real deltas
+        # appear on hardware.
+        self._telemetry: list[dict] = []
 
     # ------------------------------------------------------------------
     # Singleton helpers
@@ -156,8 +162,39 @@ class RobotService:
             goal = self._sanitize_targets(targets)
             if self.config.dry_run:
                 self._sim.update(goal)
-                return dict(goal)
-            return self._arm.move_to_joints(goal, wait=wait)
+                achieved = dict(goal)
+            else:
+                achieved = self._arm.move_to_joints(goal, wait=wait)
+            self._record_telemetry("move_to_joints", targets, achieved)
+            return achieved
+
+    def _record_telemetry(
+        self,
+        skill: str,
+        commanded: dict[str, float],
+        achieved: dict[str, float],
+    ) -> None:
+        """Record commanded-vs-achieved for one motion (caller holds the lock)."""
+        self._telemetry.append(
+            {
+                "skill": skill,
+                "commanded": {name: float(value) for name, value in commanded.items()},
+                "achieved": dict(achieved),
+                "delta": {
+                    name: float(achieved[name]) - float(value)
+                    for name, value in commanded.items()
+                    if name in achieved
+                },
+                "ts": datetime.now(timezone.utc).isoformat(),
+            }
+        )
+
+    def drain_telemetry(self) -> list[dict]:
+        """Return and clear all telemetry recorded since the last drain."""
+        with self._lock:
+            drained = self._telemetry
+            self._telemetry = []
+            return drained
 
     def set_gripper(self, opening: float, *, wait: bool = True) -> dict[str, float]:
         return self.move_to_joints({GRIPPER_JOINT: opening}, wait=wait)

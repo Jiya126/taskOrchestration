@@ -74,6 +74,7 @@ class RobotExecutorAgent:
 
         return {
             "goal": goal,
+            "instruction": instruction,
             "artifact_type": "robot_execution",
             "task_ids_used": [node.id for node in getattr(task_graph, "nodes", [])],
             "tool_calls": tool_calls,

@@ -17,18 +17,21 @@ We are closing the loop that already half-exists in the repo: the swarm recalls 
 
 ## 2. Where we are starting from (grounded in current code)
 
-| Capability we need | What exists today | File(s) |
-|---|---|---|
-| Orchestration run loop (recall → plan → build → review → remember) | `SwarmOrchestrator.run()` and robot variant | `orchestration/swarm.py`, `orchestration/robot_swarm.py` |
-| Recall / store memory | `MemoryAgent.recall()/remember()` over a keyword `MemoryStore` | `agents/memory_agent.py`, `memory/memory_store.py` |
-| Pluggable persistence | `MemoryBackend` / `RunHistoryBackend` abstract interfaces | `memory/base.py`, `memory/sqlite_store.py` |
-| Execution "response" (tool calls, results, errors, transcript) | `RobotExecutorAgent.build()` return dict | `agents/robot_executor.py` |
-| Success verdict / auto feedback | `RobotStateVerifierAgent.review()` → `{approved, score, feedback}` | `agents/robot_verifier.py` |
-| Real telemetry (commanded vs achieved) | `RobotService.move_to_joints/set_gripper/get_joints/get_tcp` | `lerobot_agents/robot_service.py` |
-| Feedback fed into next attempt | retry loop folds `recalled_feedback` into the instruction | `orchestration/swarm.py:_run_retry_loop`, `agents/robot_executor.py:_compose_instruction` |
-| Structured events / tracing | `EventBus`, `TraceRecorder`, `RunHistoryStore` | `orchestration/event_bus.py`, `orchestration/tracing.py`, `orchestration/run_history.py` |
+
+| Capability we need                                                 | What exists today                                                  | File(s)                                                                                   |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------- |
+| Orchestration run loop (recall → plan → build → review → remember) | `SwarmOrchestrator.run()` and robot variant                        | `orchestration/swarm.py`, `orchestration/robot_swarm.py`                                  |
+| Recall / store memory                                              | `MemoryAgent.recall()/remember()` over a keyword `MemoryStore`     | `agents/memory_agent.py`, `memory/memory_store.py`                                        |
+| Pluggable persistence                                              | `MemoryBackend` / `RunHistoryBackend` abstract interfaces          | `memory/base.py`, `memory/sqlite_store.py`                                                |
+| Execution "response" (tool calls, results, errors, transcript)     | `RobotExecutorAgent.build()` return dict                           | `agents/robot_executor.py`                                                                |
+| Success verdict / auto feedback                                    | `RobotStateVerifierAgent.review()` → `{approved, score, feedback}` | `agents/robot_verifier.py`                                                                |
+| Real telemetry (commanded vs achieved)                             | `RobotService.move_to_joints/set_gripper/get_joints/get_tcp`       | `lerobot_agents/robot_service.py`                                                         |
+| Feedback fed into next attempt                                     | retry loop folds `recalled_feedback` into the instruction          | `orchestration/swarm.py:_run_retry_loop`, `agents/robot_executor.py:_compose_instruction` |
+| Structured events / tracing                                        | `EventBus`, `TraceRecorder`, `RunHistoryStore`                     | `orchestration/event_bus.py`, `orchestration/tracing.py`, `orchestration/run_history.py`  |
+
 
 **Gaps this plan fills:**
+
 1. No canonical **episode/bundle schema** (memory is `{goal, reviewer_feedback, approved, score, artifact_type}` only).
 2. No **human feedback** channel — only the auto verifier verdict.
 3. No **discrete bundle storage** with descriptions (everything is appended to one `shared_state.json` list).
@@ -161,6 +164,7 @@ class MemoryBundle:
 The orchestrator already owns the run loop. We add two **hooks** and one **context object** so collector/injector plug in without touching the governance logic.
 
 **Changes**
+
 - `orchestration/swarm.py`: introduce a small `RunContext` accumulator populated during `run()` (goal, brief, task_graph, recalled ids, draft, review, attempts, trace/run ids). This is assembled from data the method already has locally.
 - Add two extension points:
   - `pre_task_hook(run_context) -> InjectionPayload` — called after `commander.accept_goal()` and **before** `planner.plan()`; default no-op returns empty payload.
@@ -175,6 +179,7 @@ The orchestrator already owns the run loop. We add two **hooks** and one **conte
 **Purpose:** after every execution, assemble and persist one `MemoryBundle`. Everything except human feedback is captured automatically.
 
 New modules:
+
 - `memory/bundle.py` — the schema (Section 4).
 - `memory/bundle_store.py` — `BundleStore(root="memory/bundles")` implementing:
   - `write(bundle) -> path` (atomic write: temp file + `os.replace`), and index upsert.
@@ -192,6 +197,7 @@ New modules:
 - `collector/describer.py` — `DeterministicDescriber`: builds `description`/`tags` from goal + verdict + errors + human rating using deterministic templating (matches repo's no-LLM-by-default philosophy). Optional `LLMDescriber` behind a flag for richer summaries.
 
 **Flow:**
+
 ```text
 post_task_hook → MemoryCollector.collect():
   context   = from RunContext (goal, brief, task_graph, injected ids, config digest)
@@ -209,6 +215,7 @@ post_task_hook → MemoryCollector.collect():
 **Purpose:** before a task, find the most relevant bundles and render them into the agent's working context so it "remembers what happened."
 
 New module: `injector/memory_injector.py` — `MemoryInjector(bundle_store, ranker, renderer, k=3)`:
+
 - `build_payload(goal, tenant_id) -> InjectionPayload`
 - **Retrieve:** `bundle_store.search()` over `index.json` by keyword/tag overlap with the goal (reuse `MemoryStore._keywords` logic; upgrade path to embeddings noted in Risks).
 - **Rank:** `injector/ranker.py` scores candidates by: keyword/tag overlap, recency (decay), and **priority boosts** for bundles that contain `tool_errors` or `human_feedback` with `rating != good` (we most want to remember failures and human corrections). Configurable weights.
@@ -241,6 +248,7 @@ run(goal):
 ```
 
 Key contracts that keep the pieces decoupled:
+
 - Collector and Injector both speak **only** `MemoryBundle` + `BundleStore`.
 - Injector output is coerced into the existing `recalled_feedback: list[str]` channel → **no change** to `RobotExecutorAgent`/`RobotStateVerifierAgent` required for the prototype.
 - Both hooks are optional and default to no-ops → deterministic swarm and existing test suite stay green.
@@ -254,23 +262,28 @@ Assumes ~2 engineers. "Owner" left blank for the team to assign. Each day lists 
 ### Week 1 — Data contract + Collector + Orchestration hooks
 
 **Day 1 — Foundations & schema**
+
 - Tasks: finalize `MemoryBundle` schema; create `memory/bundle.py`; add `memory/bundles/` layout + `.gitignore` for local bundles; ADR for "discrete bundles vs single list."
 - Artifacts: `memory/bundle.py`, `docs/adr/0001-memory-bundles.md`.
 - Acceptance: schema serializes/deserializes round-trip; unit test on (de)serialization.
 
 **Day 2 — Bundle store**
+
 - Tasks: implement `memory/bundle_store.py` (atomic write, index upsert, `search`, `read`, `delete`); implement `MemoryBackend` interface.
 - Acceptance: write 100 bundles, index stays consistent; concurrent-write test passes; `search` returns by tag/keyword.
 
 **Day 3 — Orchestrator hooks + RunContext**
+
 - Tasks: add `RunContext`, `pre_task_hook`, `post_task_hook` to `orchestration/swarm.py`; thread through `robot_swarm.py`; keep hooks optional.
 - Acceptance: existing `trash/tests/test_orchestrator.py` + robot orchestrator tests pass unchanged; new test asserts hooks fire with a populated `RunContext`.
 
 **Day 4 — Telemetry capture in RobotService**
+
 - Tasks: add thread-safe telemetry ring buffer + wrappers on `move_to_joints/set_gripper/move_to_pose`; `drain()` API; commanded/achieved/delta records.
 - Acceptance: dry-run run yields telemetry rows with zero deltas; unit test forces a clamp and asserts commanded≠requested is captured.
 
 **Day 5 — Collector v1 (auto fields only)**
+
 - Tasks: `collector/memory_collector.py` + `DeterministicDescriber`; wire into `post_task_hook`; `NoopFeedbackPrompter` default.
 - Artifacts: end-to-end run writes a complete bundle (human_feedback=None).
 - Acceptance: `python -m orchestration.robot_cli "<goal>"` produces a valid bundle + index row; snapshot test on bundle contents.
@@ -280,22 +293,27 @@ Assumes ~2 engineers. "Owner" left blank for the team to assign. Each day lists 
 ### Week 2 — Human feedback + Injector + wiring + demo
 
 **Day 6 — Human feedback pipeline**
+
 - Tasks: `collector/feedback_prompter.py` (`CLIFeedbackPrompter` with rating/note/structured correction + timeout); optional `QueuedFeedbackPrompter` stub + patch-later flow.
 - Acceptance: interactive run captures human note + correction into the bundle; timeout path writes bundle with `human_feedback=None`; CI uses Noop.
 
 **Day 7 — Injector retrieve + rank**
+
 - Tasks: `injector/memory_injector.py`, `injector/ranker.py`; keyword/tag retrieval over `index.json`; recency decay + failure/human-feedback priority boosts.
 - Acceptance: given a seeded corpus, ranker returns error/human-corrected bundles ahead of routine successes; deterministic ordering test.
 
 **Day 8 — Injector render + wire into orchestration**
+
 - Tasks: `injector/renderer.py`; wire into `pre_task_hook`; merge payload into `recalled_feedback`; record `injected_memory_ids` back into `RunContext`.
 - Acceptance: a second run on a related goal shows the injected "prior lessons" block in the instruction sent (assert via event log/trace); injected ids appear in the new bundle.
 
 **Day 9 — End-to-end integration + eval harness**
+
 - Tasks: full loop test (run A fails → human corrects → run B injects correction → verdict improves); tiny `scripts/mem_eval.py` comparing with-memory vs without-memory over N dry-run trials (fixed goal).
 - Acceptance: integration test proves error/correction from run A is present in run B's context; eval script prints a with/without comparison table.
 
 **Day 10 — Hardening, docs, demo**
+
 - Tasks: config flags (enable/disable each pipeline, `k`, ranker weights, prompter type); bundle decay/cap policy; README section; record a short demo; write `docs/memory_pipelines_runbook.md`.
 - Acceptance: `make demo` (or documented command) runs the full three-pipeline loop in dry-run; teammate can reproduce from the runbook.
 
@@ -358,3 +376,4 @@ Assumes ~2 engineers. "Owner" left blank for the team to assign. Each day lists 
 - `docs/memory_flow.md` — how recall/write work today.
 - `docs/architecture.md` — commander-worker flow.
 - `docs/production_open_ends.md` — safety/telemetry gaps (items #2, #7, #8) directly relevant here.
+
