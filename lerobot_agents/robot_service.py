@@ -85,6 +85,10 @@ class RobotService:
         return self.config.dry_run
 
     @property
+    def arm_joint_names(self) -> tuple[str, ...]:
+        return tuple(ARM_JOINTS)
+
+    @property
     def is_connected(self) -> bool:
         return self._connected
 

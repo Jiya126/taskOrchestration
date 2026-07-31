@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from memory.memory_store import MemoryStore
+from memory.retrieval import MemoryContextPack, MemoryRetrievalRouter
 
 
 @dataclass
@@ -11,11 +12,28 @@ class MemoryAgent:
     """Agent wrapper around the JSON-backed memory store."""
 
     store: MemoryStore
+    retriever: MemoryRetrievalRouter | None = None
     name: str = "MemoryAgent"
+
+    def __post_init__(self) -> None:
+        """Default to hybrid retrieval while preserving the old store API."""
+        if self.retriever is None:
+            self.retriever = MemoryRetrievalRouter(
+                legacy_store=self.store,
+                bundle_store=self.store if _looks_like_bundle_store(self.store) else None,
+            )
 
     def recall(self, goal: str) -> list[str]:
         """Recall previous reviewer feedback relevant to the goal."""
+        if self.retriever is not None:
+            return self.retriever.recall_feedback(goal)
         return self.store.recall_feedback(goal)
+
+    def recall_context(self, goal: str) -> MemoryContextPack:
+        """Return structured retrieval context for agents that can consume it."""
+        if self.retriever is None:
+            self.retriever = MemoryRetrievalRouter(legacy_store=self.store)
+        return self.retriever.retrieve(goal)
 
     def remember(self, goal: str, review: dict[str, Any], draft: dict[str, Any]) -> dict[str, Any]:
         """Store reviewer feedback and final draft information."""
@@ -26,5 +44,13 @@ class MemoryAgent:
             "score": int(review.get("score", 0)),
             "draft_artifact_type": str(draft.get("artifact_type", "unknown")),
         }
-        self.store.append(entry)
+        if hasattr(self.store, "append"):
+            self.store.append(entry)
+        else:
+            self.store.append_memory(entry)
         return entry
+
+
+def _looks_like_bundle_store(store: Any) -> bool:
+    """Avoid importing BundleStore just to detect the optional richer backend."""
+    return hasattr(store, "iter_index") and hasattr(store, "read")

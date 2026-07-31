@@ -5,14 +5,15 @@ Framework-agnostic. Read-only except for ``save_current_pose`` (bookmarking).
 
 from __future__ import annotations
 
-from ..robot_service import RobotService
+from typing import Any
+
 from .base import Capability, Skill, safe
 
 
 class StateCapability(Capability):
     """Read joint positions, end-effector pose, and the saved-pose library."""
 
-    def __init__(self, service: RobotService):
+    def __init__(self, service: Any):
         self.service = service
 
     def get_joint_positions(self) -> str:

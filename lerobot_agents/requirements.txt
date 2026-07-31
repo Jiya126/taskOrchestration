@@ -1,9 +1,8 @@
 # lerobot_agents runtime dependencies.
 #
 # Layering note: only the `adapters/` and `orchestration/` layers import these
-# orchestration frameworks. The core layers (`robot_service`, `capabilities`,
-# `agents`) are framework-agnostic and depend only on `lerobot_sdk` + numpy, so
-# you can drive them from your own custom orchestration without LangChain.
+# orchestration frameworks. The core layers (`roboviewer_service`,
+# `capabilities`, `agents`) are framework-agnostic.
 
 # --- Orchestration framework (adapters/ + orchestration/ only) ---
 langgraph>=0.2.50
@@ -13,7 +12,11 @@ langchain>=0.3.0
 # --- LLM provider (default; swap for langchain-anthropic, langchain-ollama, ...) ---
 langchain-openai>=0.2.0
 
-# --- Robot layer ---
-# The sibling `lerobot_sdk` package provides LeRobotArm. Install its
-# requirements too (see ../lerobot_sdk/requirements.txt): numpy, placo, etc.
+# --- RoboViewer gRPC backend (default ROBOT_BACKEND=roboviewer) ---
+# Vendored stubs are protobuf-6 gencode (regenerate with grpcio-tools==1.81.1).
+grpcio>=1.60
+protobuf>=6.31.1,<7
+
+# --- Optional LeRobot backend (ROBOT_BACKEND=lerobot) ---
+# Also install sibling lerobot_sdk requirements when using that backend.
 numpy>=1.24

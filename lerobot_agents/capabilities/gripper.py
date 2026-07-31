@@ -5,14 +5,15 @@ Framework-agnostic. Owns grasping only; arm motion belongs to MotionCapability.
 
 from __future__ import annotations
 
-from ..robot_service import RobotService
+from typing import Any
+
 from .base import Capability, Skill, safe
 
 
 class GripperCapability(Capability):
     """Control the parallel gripper (0 = closed, 100 = fully open)."""
 
-    def __init__(self, service: RobotService):
+    def __init__(self, service: Any):
         self.service = service
 
     def open_gripper(self) -> str:

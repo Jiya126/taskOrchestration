@@ -1,125 +1,137 @@
 # Agent Orchestration Playground (Robot Monorepo)
 
-> A deterministic, inspectable multi-agent orchestration core that drives a physical LeRobot SO-101 arm. This is a monorepo: the orchestration layer, the robot agent layer, and the robot SDK all live together in one tree.
+> A deterministic, inspectable multi-agent orchestration core that drives a
+> robot through specialist agents. The default execution backend is
+> **RoboViewer** (simulated robot over gRPC). An optional LeRobot SDK backend
+> remains available when that package is installed.
 
 The orchestration core runs a fixed governance loop — accept goal, recall memory,
 plan, build/review/retry, remember — and stays deterministic and traceable. The
 robot swarm plugs into that loop by swapping three workers, then executes real
-skills on the arm through a LangGraph supervisor and a thread-safe hardware
-service (with a safe `dry_run` default).
+skills through a LangGraph supervisor and a thread-safe robot service.
 
 ## Monorepo layout
 
 ```text
-agent-orchestration-playground/
-├── orchestration/        # core governance loop + robot orchestrator
-│   ├── swarm.py              # SwarmOrchestrator (the reusable run() loop)
-│   ├── robot_swarm.py        # RobotSwarmOrchestrator (swaps in robot workers)
-│   ├── robot_cli.py          # CLI entry point: python -m orchestration.robot_cli
-│   ├── event_bus.py, tracing.py, trace_store.py, retry_policy.py,
-│   ├── run_history.py, structured_logger.py, tenant.py, task_graph.py
-├── agents/               # role-separated agents
-│   ├── commander.py, memory_agent.py            # shared
-│   ├── planner.py, builder.py, reviewer.py      # content workers (imported by swarm)
-│   └── robot_planner.py, robot_executor.py, robot_verifier.py  # robot workers
-├── memory/               # persistence (JSON default, SQLite optional)
-│   ├── memory_store.py, base.py, sqlite_store.py
-├── lerobot_agents/       # multi-agent robot control layer (LangGraph)
-│   ├── orchestration/supervisor.py              # routes goal to specialists
-│   ├── agents/  (motion, state, gripper specs)
-│   ├── capabilities/  (framework-agnostic skills)
-│   ├── adapters/  (the only LangChain/LangGraph bindings)
-│   └── robot_service.py                         # single, thread-safe hardware owner
-├── lerobot_sdk/          # self-contained SO-101 SDK (kinematics, motors, poses)
-├── docs/                 # architecture + robot orchestration docs and diagrams
-├── requirements-robot.txt
-└── pyproject.toml
+taskOrchestration/
+├── orchestration/        # core governance loop + robot orchestrator + CLI
+├── agents/               # commander / planner / executor / verifier workers
+├── memory/               # persistence
+├── lerobot_agents/       # LangGraph specialists + robot backends
+│   ├── robot_service.py          # LeRobot SDK backend (optional)
+│   ├── roboviewer_wrapper.py     # bot_wrapper (wrapper.py API over gRPC)
+│   ├── roboviewer_service.py     # thin RobotService adapter over bot_wrapper
+│   └── roboviewer_grpc/          # vendored RobotControl stubs + client
+├── docs/
+└── requirements-robot.txt
 ```
-
-Because everything is under one root, the packages import each other as plain
-top-level packages (`orchestration`, `agents`, `memory`, `lerobot_agents`,
-`lerobot_sdk`) with the repo root on `PYTHONPATH` — no `sys.path` juggling.
 
 ## How it works
 
-`RobotSwarmOrchestrator` subclasses `SwarmOrchestrator` and reuses its `run()`
-governance loop verbatim, swapping in three robot-aware workers:
-
-| Core role | Default | Robot swap |
-|---|---|---|
-| planner | `PlannerAgent` | `RobotPlannerAgent` |
-| builder | `BuilderAgent` | `RobotExecutorAgent` |
-| reviewer | `ReviewerAgent` | `RobotStateVerifierAgent` |
-
-The run loop:
-
 ```text
 User goal
-  -> CommanderAgent        normalize / validate
-  -> MemoryAgent.recall     prior feedback
-  -> RobotPlannerAgent      robot task graph (read state -> plan -> position -> grip -> verify)
-  -> build -> review -> retry loop (RetryPolicy, max 2):
-       RobotExecutorAgent.stream(goal)
-         -> lerobot_agents Supervisor delegates to state / motion / gripper specialists
-         -> RobotService (sanitize/clamp, single lock) -> LeRobotArm -> SO-101 (or dry_run)
-       RobotStateVerifierAgent.review  (approved if >=1 skill ran, no errors)
-  -> MemoryAgent.remember   persist feedback + run record
-  -> result (goal, task_graph, draft, review, event_log, trace, attempts)
+  -> CommanderAgent
+  -> MemoryAgent.recall
+  -> RobotPlannerAgent
+  -> build -> review -> retry:
+       RobotExecutorAgent
+         -> motion / gripper / state specialists
+         -> RoboViewerService -> bot_wrapper --gRPC--> api_server
+              -> node_bridge --> RoboViewer app
+       RobotStateVerifierAgent
+  -> MemoryAgent.remember
 ```
 
-Full details and diagrams: [docs/robot_orchestration.md](docs/robot_orchestration.md).
+RoboViewer motion uses the same conventions as ``roboviewer_api/wrapper.py``:
+metres/radians at the wrapper boundary, Y-frame mirroring, millimetre Cartesian
+writes, and poll-to-completion. Prefer ``move_translate`` for relative moves
+(e.g. "move up 10cm").
 
-## Quickstart
+## Quickstart — RoboViewer execution
+
+### 1. Start RoboViewer
+
+From a source checkout, `npm run tauri dev` (or the packaged app) spawns
+`ik_bridge`, `node_bridge`, and `api_server` with a per-session bridge token
+written to `~/.roboviewer/bridge-token`. Spawn your robot (e.g. EC63) in the scene.
+
+Do **not** start a second `api_server` by hand — it will be rejected by the
+token-gated bridge.
+
+Optional overrides:
 
 ```bash
-cd agent-orchestration-playground
-export PYTHONPATH=$(pwd)
-
-# Install robot dependencies (LangGraph supervisor + SDK)
-pip install -r requirements-robot.txt
-pip install -r lerobot_agents/requirements.txt
-pip install -r lerobot_sdk/requirements.txt
-
-# The inner robot supervisor needs an LLM
-export OPENAI_API_KEY=...
-
-# Run a goal (dry-run simulation is the safe default; no hardware opened)
-python -m orchestration.robot_cli --goal "open the gripper and report the pose"
-
-# Full JSON result
-python -m orchestration.robot_cli --goal "..." --json
-
-# Interactive loop (prompts for goals)
-python -m orchestration.robot_cli
-
-# Drive real hardware (opens the serial port)
-python -m orchestration.robot_cli --goal "..." --no-dry-run --port /dev/ttyACM0
+export ROBOVIEWER_TOKEN_FILE="$HOME/.roboviewer/bridge-token"  # auto-detected if present
+# or: export ROBOVIEWER_BRIDGE_TOKEN=...
 ```
 
-The console script `robot-swarm` (see `pyproject.toml`) maps to the same entry point.
+### 2. Run agents
+
+```bash
+cd taskOrchestration
+export PYTHONPATH=$(pwd)
+pip install -r requirements-robot.txt
+pip install -r lerobot_agents/requirements.txt
+# If your distro Python blocks pip, use a venv or: python3.11 -m pip install --user ...
+
+export OPENAI_API_KEY=...
+export ROBOT_BACKEND=roboviewer
+export ROBOVIEWER_ROBOT_NAME=EC63
+# Optional scene gripper config (needed for open/close skills):
+# export ROBOVIEWER_GRIPPER_OBJECT_NAME=part
+# export ROBOVIEWER_GRIPPER_NAME=EC63
+# export ROBOVIEWER_PROJECT=default_project
+
+python3 -m orchestration.robot_cli --goal "move up 10cm and report the pose"
+
+# Interactive
+python3 -m orchestration.robot_cli
+
+# Full JSON
+python3 -m orchestration.robot_cli --goal "..." --json
+```
+
+## Plan-only preview (no RoboViewer / LLM robot tools)
+
+```bash
+python3 -m orchestration.robot_cli --preview --goal "move up and close the gripper"
+```
+
+## Optional LeRobot backend
+
+```bash
+pip install -r lerobot_sdk/requirements.txt
+export ROBOT_BACKEND=lerobot
+python3 -m orchestration.robot_cli --goal "..."          # dry-run default
+python3 -m orchestration.robot_cli --goal "..." --no-dry-run --port /dev/ttyACM0
+```
 
 ## CLI options
 
 | Flag | Purpose |
 |---|---|
 | `--goal` | Natural-language robot goal (omit for interactive loop) |
+| `--preview` | Plan only; do not call RoboViewer or LeRobot |
+| `--backend roboviewer\|lerobot` | Select robot driver |
+| `--endpoint` | RoboViewer gRPC endpoint |
+| `--project` / `--robot-name` | RoboViewer project / robot id |
 | `--json` | Print the full JSON result |
-| `--dry-run` / `--no-dry-run` | Simulate (safe default) vs. drive the real arm |
-| `--port` | Serial port, e.g. `/dev/ttyACM0` |
-| `--id` | LeRobot calibration id |
-| `--model` / `--provider` | LLM model / provider for the supervisor |
+| `--model` / `--provider` | LLM for the supervisor |
+| `--dry-run` / `--no-dry-run` | LeRobot only |
+| `--port` / `--id` | LeRobot only |
 
 ## Design notes
 
-- Deterministic, inspectable core: every step is logged to an `EventBus` and a
-  span-based trace; runs are persisted to history.
-- The only seam between core and robot is `RobotExecutorAgent`, which needs an
-  object exposing `stream(goal)`. Inject any compatible system (e.g. a fake) to
-  run the loop offline without an LLM or hardware.
-- Safety: `RobotService` clamps joint targets and defaults to `dry_run`.
+- Skills keep metre / degree / 0–100 gripper units. `RoboViewerService` only
+  maps those to `bot_wrapper`; the wrapper owns Y-mirroring, mm writes, and
+  completion polling (same as `roboviewer_api/wrapper.py`).
+- Prefer `move_translate` for relative Cartesian goals; `move_to_pose` for
+  absolute targets.
+- Gripper on RoboViewer is attach/detach-style: set `ROBOVIEWER_GRIPPER_OBJECT_NAME`
+  (and gripper/robot name). Opening `>=50` maps to release; `<50` to grasp.
+- `lerobot_sdk` is imported only when `ROBOT_BACKEND=lerobot`.
 
 ## Not production
 
 This is an experimental architecture playground for reliable, memory-aware,
-inspectable multi-agent coordination that reaches all the way down to a physical
-arm. It is not a production robotics framework.
+inspectable multi-agent coordination. It is not a production robotics framework.

@@ -223,5 +223,347 @@
     "event_count": 46,
     "task_count": 7,
     "draft_section_count": 4
+  },
+  {
+    "run_id": "42929d40-a245-4278-b068-55e25252762e",
+    "timestamp": "2026-07-30T09:43:48.131769+00:00",
+    "goal": "open the gripper and report the pose",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "851db182-6b33-4529-a4ec-70a5e5d812d1",
+    "timestamp": "2026-07-30T09:47:00.289256+00:00",
+    "goal": "move up and close the gripper",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "d78edc25-dc8f-42f0-b384-7478ba071ecb",
+    "timestamp": "2026-07-30T09:49:28.467591+00:00",
+    "goal": "perform machine tending",
+    "approved": true,
+    "event_count": 16,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "54898566-dc11-487c-bf10-f469b4e06e33",
+    "timestamp": "2026-07-30T09:55:43.560026+00:00",
+    "goal": "move up and close the gripper",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "9392eff3-75fc-4bd6-9c63-613e6821dae8",
+    "timestamp": "2026-07-30T09:55:43.577728+00:00",
+    "goal": "perform machine tending",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 10,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "180aa0e2-e33f-4b2c-8941-2de88bb79255",
+    "timestamp": "2026-07-30T09:56:16.686995+00:00",
+    "goal": "open the gripper",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "8d03bd15-08cb-4042-a497-8d84c607cbc5",
+    "timestamp": "2026-07-30T09:58:20.617239+00:00",
+    "goal": "move ahead and then open the gripper",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "524dc10e-2354-4822-9106-8f5c84ae409a",
+    "timestamp": "2026-07-30T10:00:05.435192+00:00",
+    "goal": "do machine tending",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 10,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "f345381c-24b2-4e69-971d-8f6acdb03699",
+    "timestamp": "2026-07-30T10:02:13.392039+00:00",
+    "goal": "what all do you need, ask",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "49651aa0-14d7-4167-8524-f168bf24d50d",
+    "timestamp": "2026-07-30T10:04:22.187569+00:00",
+    "goal": "move up and close the gripper",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 5
+  },
+  {
+    "run_id": "602fe04d-464c-4319-892c-989a7d22b464",
+    "timestamp": "2026-07-30T10:04:22.287772+00:00",
+    "goal": "perform machine tending",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 10,
+    "draft_section_count": 5
+  },
+  {
+    "run_id": "03a8d22d-9ee6-49e9-be89-19854c1b5975",
+    "timestamp": "2026-07-30T10:08:16.534758+00:00",
+    "goal": "move ahead and flip",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 5
+  },
+  {
+    "run_id": "9b62bf2a-7fdd-4f83-8e3f-346779cd6d01",
+    "timestamp": "2026-07-30T10:14:00.082286+00:00",
+    "goal": "what would you do to flip",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 5
+  },
+  {
+    "run_id": "5cd1e23d-33ad-4807-9f1f-0f00ba64eca6",
+    "timestamp": "2026-07-30T11:27:17.734015+00:00",
+    "goal": "move up and close the gripper",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 5
+  },
+  {
+    "run_id": "c9ef77a5-61e2-4fa4-9437-f4f6e747ff23",
+    "timestamp": "2026-07-30T11:28:16.135782+00:00",
+    "goal": "perform machine tending",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 10,
+    "draft_section_count": 5
+  },
+  {
+    "run_id": "c60991c4-3c9b-40b6-8707-fb161462d124",
+    "timestamp": "2026-07-30T11:48:17.516317+00:00",
+    "goal": "move up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "d5922420-b27b-4023-9c17-ad1df3bca40b",
+    "timestamp": "2026-07-30T11:50:45.014984+00:00",
+    "goal": "move up 10cm",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "09c4333e-dd46-4561-8863-2b622ee885e6",
+    "timestamp": "2026-07-30T11:51:27.608372+00:00",
+    "goal": "i dont see robot moving",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "8a5d3015-a179-4805-b5f1-72484f936a44",
+    "timestamp": "2026-07-30T12:34:09.587655+00:00",
+    "goal": "move up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "4b78d3a2-ffbf-425e-8f26-53716e30615c",
+    "timestamp": "2026-07-30T12:34:36.073742+00:00",
+    "goal": "move up by 10cm",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "88293ebe-0ff1-4ed1-b0e6-c885cbd9cf56",
+    "timestamp": "2026-07-31T07:04:30.818305+00:00",
+    "goal": "move 10 cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "752b2e73-d0e2-45f1-9c59-c93d8a438679",
+    "timestamp": "2026-07-31T07:04:55.603372+00:00",
+    "goal": "get up straight",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "be086c44-5fcf-4531-887c-deafd1a9e167",
+    "timestamp": "2026-07-31T07:37:06.969482+00:00",
+    "goal": "move 10cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "5a8070fc-308a-4682-93a2-b57b35037681",
+    "timestamp": "2026-07-31T07:37:22.414794+00:00",
+    "goal": "move robot upwards",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "2ae049ae-13aa-4973-a07a-adea9e2a4bab",
+    "timestamp": "2026-07-31T07:37:39.388235+00:00",
+    "goal": "move to home pose",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "cbb17f9c-8c40-4140-ba49-dd207ee99c29",
+    "timestamp": "2026-07-31T07:37:55.124412+00:00",
+    "goal": "make robot stand straight",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "a82fcd4d-ff21-4bd2-b0e5-2f5a4b99f696",
+    "timestamp": "2026-07-31T07:44:11.067927+00:00",
+    "goal": "move robot 5cm upwards",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "12ecf3e8-9a01-4ecc-b246-fae00cccd43a",
+    "timestamp": "2026-07-31T07:44:27.153856+00:00",
+    "goal": "make robot stand up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "80a01f63-5edb-4aa5-9cdc-c21feaf89e23",
+    "timestamp": "2026-07-31T07:51:24.982754+00:00",
+    "goal": "make robot stand vertically",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "a90831d5-1f48-4b89-8744-d70927ea933a",
+    "timestamp": "2026-07-31T07:58:24.598175+00:00",
+    "goal": "make robot stand vertically",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "f386c37e-8981-4cb8-adc0-53e11db680e0",
+    "timestamp": "2026-07-31T09:16:09.540427+00:00",
+    "goal": "move uup",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "5d3a4434-65bc-4a2b-b660-e0a2dac0bee1",
+    "timestamp": "2026-07-31T09:17:12.111779+00:00",
+    "goal": "move robot up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "0138cf3f-26c5-42ce-b08b-f3addb7d72b3",
+    "timestamp": "2026-07-31T09:20:55.481957+00:00",
+    "goal": "move up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "d3568ea0-cdfa-405c-997c-60601953dc0d",
+    "timestamp": "2026-07-31T09:21:31.190540+00:00",
+    "goal": "move 5cm up",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "0e611446-5541-43ed-a065-aa4746e846ab",
+    "timestamp": "2026-07-31T09:21:51.801385+00:00",
+    "goal": "move to home pose",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "ddaaa42b-9514-43bd-8b54-8af964b7cb73",
+    "timestamp": "2026-07-31T09:22:17.061038+00:00",
+    "goal": "robot is not moved, move it to home pose",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "a4194732-fd8a-4142-b324-a030d4bfb1d7",
+    "timestamp": "2026-07-31T09:22:40.735942+00:00",
+    "goal": "move 10cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "443bc738-301d-4d8c-9d5e-7c8dd2ffd8be",
+    "timestamp": "2026-07-31T09:23:04.286061+00:00",
+    "goal": "you are going in opposite direction, I want up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
   }
 ]

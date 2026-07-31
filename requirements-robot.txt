@@ -2,27 +2,40 @@
 #
 # The orchestration core itself only needs the standard library. Driving the
 # in-repo lerobot_agents motion / gripper / state specialists pulls in the
-# LangGraph supervisor stack and the robot SDK.
+# LangGraph supervisor stack. The default robot backend is RoboViewer (gRPC).
 #
-# Install (from the repo root; lerobot_agents / lerobot_sdk live in this repo):
+# Install (from the repo root):
 #
 #   pip install -r requirements-robot.txt
 #   pip install -r lerobot_agents/requirements.txt
-#   pip install -r lerobot_sdk/requirements.txt
-#   export OPENAI_API_KEY=...        # the inner robot supervisor needs an LLM
+#   export OPENAI_API_KEY=...
 #
-# Then run (dry-run is the safe default; no hardware is opened):
+# RoboViewer execution (app + node_bridge + api_server running):
 #
 #   export PYTHONPATH=$(pwd)
-#   python -m orchestration.robot_cli --goal "open the gripper and report the pose"
+#   export ROBOT_BACKEND=roboviewer
+#   python3 -m orchestration.robot_cli --goal "open the gripper and report the pose"
+#
+# Optional LeRobot backend:
+#
+#   pip install -r lerobot_sdk/requirements.txt
+#   export ROBOT_BACKEND=lerobot
 
-# --- Orchestration framework (only the lerobot adapters/orchestration use it) ---
+# --- Orchestration framework ---
 langgraph>=0.2.50
 langgraph-supervisor>=0.0.9
 langchain>=0.3.0
 
-# --- LLM provider (default; swap for langchain-anthropic, langchain-ollama, ...) ---
+# --- LLM provider ---
 langchain-openai>=0.2.0
 
-# --- Robot layer (lerobot_sdk provides LeRobotArm; install its requirements too) ---
+# --- RoboViewer gRPC ---
+# The vendored stubs in lerobot_agents/roboviewer_grpc/generated are protobuf-6
+# gencode. Regenerate them with grpcio-tools==1.81.1 if this pin changes:
+#   python3 -m grpc_tools.protoc -I. --python_out=generated \
+#       --grpc_python_out=generated robot_control.proto
+grpcio>=1.60
+protobuf>=6.31.1,<7
+
+# --- Shared ---
 numpy>=1.24

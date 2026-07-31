@@ -9,9 +9,10 @@ and swaps three workers for robot-aware versions:
 
 Everything else (commander, memory, retry policy, tracing, tenant isolation,
 event bus, run history) is inherited unchanged, so the governance loop in
-``SwarmOrchestrator.run`` is reused verbatim. The robot "executor" drives the
+``SwarmOrchestrator.run`` is reused verbatim. The robot executor drives the
 ``lerobot_agents`` LangGraph supervisor (motion / gripper / state specialists)
-over a thread-safe ``RobotService`` that defaults to safe ``dry_run`` mode.
+over a thread-safe backend (``RoboViewerService`` by default, or ``RobotService``
+for LeRobot).
 """
 
 from __future__ import annotations
@@ -24,17 +25,18 @@ from agents.robot_planner import RobotPlannerAgent
 from agents.robot_verifier import RobotStateVerifierAgent
 from collector import CLIFeedbackPrompter, MemoryCollector, NoopFeedbackPrompter
 from memory.bundle_store import BundleStore
+from memory.retrieval import MemoryRetrievalRouter
 from orchestration.swarm import RunContext, SwarmOrchestrator
 
 
 @dataclass
 class RobotSwarmOrchestrator(SwarmOrchestrator):
-    """Swarm orchestrator whose workers execute on a LeRobot SO-101 arm.
+    """Swarm orchestrator whose workers execute on a configured robot backend.
 
     Attributes:
         robot_config: Optional ``lerobot_agents.AgentSystemConfig``. When not
-            provided, it is read from the environment (``dry_run`` defaults to
-            ``True`` -- safe simulation).
+            provided, it is read from the environment (``ROBOT_BACKEND`` defaults
+            to ``roboviewer``).
         robot_system: Optional pre-built robot system exposing ``stream(goal)``
             (and ``service``). Injecting one keeps tests offline (no LLM, no
             hardware). When ``None`` a real ``RobotAgentSystem`` is created.
@@ -68,7 +70,17 @@ class RobotSwarmOrchestrator(SwarmOrchestrator):
                 bundle_store=BundleStore(self.bundle_root),
                 feedback_prompter=prompter,
             )
+            self.memory.retriever = MemoryRetrievalRouter(
+                legacy_store=self.memory_backend,
+                bundle_store=self.collector.bundle_store,
+                known_joint_names=self._known_joint_names(),
+            )
             self.post_task_hook = self.collector.collect
+
+    def _known_joint_names(self) -> set[str]:
+        """Joint vocabulary of the active backend, used to drop stale lessons."""
+        names = getattr(self.service, "arm_joint_names", None) or ()
+        return {str(name) for name in names} | {"gripper"}
 
     def _augment_run_context(self, run_context: RunContext) -> None:
         """Fill robot-specific fields: drained telemetry + config digest."""
@@ -77,11 +89,26 @@ class RobotSwarmOrchestrator(SwarmOrchestrator):
             run_context.telemetry = service.drain_telemetry()
         robot = getattr(self.robot_config, "robot", None)
         if robot is not None:
-            run_context.robot_config_digest = {
-                "dry_run": robot.dry_run,
-                "joint_limit_deg": robot.joint_limit_deg,
-                "max_relative_target": robot.max_relative_target,
+            digest = {
+                "backend": getattr(robot, "backend", "unknown"),
             }
+            if getattr(robot, "backend", "") == "roboviewer":
+                digest.update(
+                    {
+                        "endpoint": robot.roboviewer_endpoint,
+                        "project": robot.roboviewer_project,
+                        "robot_name": robot.roboviewer_robot_name,
+                    }
+                )
+            else:
+                digest.update(
+                    {
+                        "dry_run": robot.dry_run,
+                        "joint_limit_deg": robot.joint_limit_deg,
+                        "max_relative_target": robot.max_relative_target,
+                    }
+                )
+            run_context.robot_config_digest = digest
 
     @property
     def service(self) -> Any:

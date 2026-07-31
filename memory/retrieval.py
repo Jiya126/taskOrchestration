@@ -1,0 +1,376 @@
+"""Hybrid memory retrieval for planner/executor context injection.
+
+The router keeps the current deterministic philosophy: no network calls and no
+embedding dependency are required. Optional semantic stores can be plugged in
+behind the same small interface later.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Any, Protocol
+
+from memory.memory_store import MemoryStore
+
+
+_GENERIC_SUCCESS_PREFIXES = (
+    "execution succeeded",
+    "completed ",
+)
+_DEFAULT_GRAPH = object()
+
+
+@dataclass(frozen=True)
+class MemoryQuery:
+    """Parsed representation of a user goal for retrieval."""
+
+    goal: str
+    keywords: set[str]
+    terms: set[str]
+    action: str | None = None
+    target: str | None = None
+    direction: str | None = None
+    distance: str | None = None
+    pose_name: str | None = None
+    error_terms: set[str] = field(default_factory=set)
+
+    @classmethod
+    def from_goal(cls, goal: str) -> "MemoryQuery":
+        """Build a deterministic query from the raw goal text."""
+        normalized = " ".join(goal.lower().strip().split())
+        tokens = {
+            token.strip(".,:;!?()[]{}\"'")
+            for token in normalized.replace("-", " ").split()
+            if token.strip(".,:;!?()[]{}\"'")
+        }
+        keywords = MemoryStore._keywords(normalized)
+        action = _first_match(tokens, {"move", "open", "close", "save", "read", "report", "verify", "take", "go"})
+        target = _first_match(tokens, {"gripper", "shoulder", "wrist", "elbow", "joint", "pose", "robot", "arm"})
+        direction = _first_match(tokens, {"up", "down", "left", "right", "clockwise", "anticlockwise", "counterclockwise"})
+        distance = _first_distance(tokens)
+        pose_name = _extract_pose_name(normalized)
+        error_terms = tokens & {"error", "failed", "failure", "packet", "status", "connection", "sync", "read"}
+        return cls(
+            goal=goal,
+            keywords=keywords,
+            terms=tokens | keywords,
+            action=action,
+            target=target,
+            direction=direction,
+            distance=distance,
+            pose_name=pose_name,
+            error_terms=error_terms,
+        )
+
+
+@dataclass(frozen=True)
+class RetrievedMemory:
+    """One retrievable memory item with enough metadata to audit ranking."""
+
+    text: str
+    source: str
+    score: float
+    reason: str
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def is_generic_success(self) -> bool:
+        """Return True for low-value success summaries."""
+        lowered = self.text.lower().strip()
+        return any(lowered.startswith(prefix) for prefix in _GENERIC_SUCCESS_PREFIXES)
+
+
+@dataclass(frozen=True)
+class MemoryContextPack:
+    """Structured retrieval output consumed by planners/executors."""
+
+    query: MemoryQuery
+    memories: list[RetrievedMemory]
+
+    def ranked(self) -> list[RetrievedMemory]:
+        """Return highest-signal memories first."""
+        return sorted(self.memories, key=lambda item: (-item.score, item.source, item.text))
+
+    def to_feedback_list(self, limit: int = 3) -> list[str]:
+        """Compress structured memories into the legacy list[str] contract."""
+        feedback: list[str] = []
+        seen: set[str] = set()
+        for item in self.ranked():
+            if item.is_generic_success:
+                continue
+            text = item.text.strip()
+            key = _dedupe_key(text)
+            if not text or key in seen:
+                continue
+            seen.add(key)
+            feedback.append(text)
+            if len(feedback) >= limit:
+                break
+        return feedback
+
+
+class SemanticMemoryStore(Protocol):
+    """Optional semantic retrieval backend."""
+
+    def search(self, query: MemoryQuery, limit: int = 5) -> list[RetrievedMemory]:
+        """Return semantically similar memories."""
+
+
+class MemoryRetrievalRouter:
+    """Combine legacy memories, bundles, graph facts, and optional RAG results."""
+
+    def __init__(
+        self,
+        legacy_store: Any | None = None,
+        bundle_store: Any | None = None,
+        graph_store: Any = _DEFAULT_GRAPH,
+        semantic_store: SemanticMemoryStore | None = None,
+        known_joint_names: set[str] | None = None,
+    ) -> None:
+        self.legacy_store = legacy_store
+        self.bundle_store = bundle_store
+        self.graph_store = _default_graph_store() if graph_store is _DEFAULT_GRAPH else graph_store
+        self.semantic_store = semantic_store
+        self.known_joint_names = {name.lower() for name in known_joint_names or ()}
+
+    def retrieve(self, goal: str, limit: int = 12) -> MemoryContextPack:
+        """Return a structured context pack for a goal."""
+        query = MemoryQuery.from_goal(goal)
+        items: list[RetrievedMemory] = []
+        items.extend(self._retrieve_legacy(query))
+        items.extend(self._retrieve_bundles(query))
+        if self.graph_store is not None:
+            items.extend(self.graph_store.search(query, limit=limit))
+        if self.semantic_store is not None:
+            items.extend(self.semantic_store.search(query, limit=limit))
+        if self.known_joint_names:
+            items = [
+                item
+                for item in items
+                if not _is_stale_joint_lesson(item.text, self.known_joint_names)
+            ]
+        return MemoryContextPack(query=query, memories=_dedupe_ranked(items, limit))
+
+    def recall_feedback(self, goal: str, limit: int = 3) -> list[str]:
+        """Compatibility helper for the existing MemoryBackend contract."""
+        return self.retrieve(goal, limit=max(limit * 4, 12)).to_feedback_list(limit)
+
+    def _retrieve_legacy(self, query: MemoryQuery) -> list[RetrievedMemory]:
+        """Rank compact JSON memories from MemoryStore-like backends."""
+        entries = _read_legacy_entries(self.legacy_store)
+        items: list[RetrievedMemory] = []
+        for recency, entry in enumerate(reversed(entries)):
+            goal = str(entry.get("goal", ""))
+            feedback = [str(item) for item in entry.get("reviewer_feedback", [])]
+            searchable = " ".join([goal, str(entry.get("draft_artifact_type", "")), *feedback])
+            content_score = _score_text(query, searchable)
+            if content_score <= 0:
+                # Recency alone must not admit a topically unrelated memory.
+                continue
+            base_score = content_score + _recency_bonus(recency)
+            if bool(entry.get("approved", False)):
+                base_score += 0.5
+            for text in feedback:
+                score = base_score + _score_text(query, text)
+                if _is_generic_success(text):
+                    score -= 20
+                if score > 0:
+                    items.append(
+                        RetrievedMemory(
+                            text=text,
+                            source="legacy",
+                            score=score,
+                            reason=f"matched legacy goal: {goal}",
+                            metadata={"goal": goal, "approved": entry.get("approved")},
+                        )
+                    )
+        return items
+
+    def _retrieve_bundles(self, query: MemoryQuery) -> list[RetrievedMemory]:
+        """Rank richer MemoryBundle records when a BundleStore is configured."""
+        store = self.bundle_store
+        if store is None or not hasattr(store, "iter_index") or not hasattr(store, "read"):
+            return []
+
+        rows = list(store.iter_index())
+        items: list[RetrievedMemory] = []
+        for recency, row in enumerate(reversed(rows)):
+            row_text = " ".join(
+                [
+                    str(row.get("description", "")),
+                    " ".join(str(tag) for tag in row.get("tags", [])),
+                ]
+            )
+            row_content = _score_text(query, row_text)
+            row_score = row_content + _recency_bonus(recency)
+            bundle = store.read(str(row["bundle_id"]))
+            items.extend(_items_from_bundle(query, bundle, row_score, row_content))
+        return items
+
+
+def _items_from_bundle(
+    query: MemoryQuery,
+    bundle: Any,
+    row_score: float,
+    row_content: float = 0.0,
+) -> list[RetrievedMemory]:
+    """Convert one MemoryBundle into scored retrieval items."""
+    items: list[RetrievedMemory] = []
+    verdict = bundle.results.get("verdict", {}) if isinstance(bundle.results, dict) else {}
+    feedback = [str(item) for item in verdict.get("feedback", [])]
+    tool_errors = [str(item) for item in (bundle.results.get("tool_errors", []) or [])]
+    human_note = (bundle.human_feedback or {}).get("note")
+    base_text = " ".join(
+        [
+            str(bundle.description),
+            " ".join(bundle.tags),
+            str(bundle.context.get("goal", "")),
+            " ".join(feedback),
+            " ".join(tool_errors),
+            str(human_note or ""),
+        ]
+    )
+    content_score = row_content + _score_text(query, base_text)
+    if content_score <= 0:
+        # Recency alone must not admit a topically unrelated bundle.
+        return []
+    base_score = row_score + _score_text(query, base_text)
+    if bool(verdict.get("approved", False)):
+        base_score += 0.5
+
+    for text in feedback:
+        score = base_score + _score_text(query, text)
+        if _is_generic_success(text):
+            score -= 20
+        if score > 0:
+            items.append(_bundle_item(text, bundle, score, "verifier feedback"))
+
+    for error in tool_errors:
+        score = base_score + _score_text(query, error) + 6
+        items.append(_bundle_item(f"Past tool error: {error}", bundle, score, "similar tool error"))
+
+    if human_note:
+        score = base_score + _score_text(query, str(human_note)) + 3
+        items.append(_bundle_item(f"Human note: {human_note}", bundle, score, "human feedback"))
+
+    return items
+
+
+def _bundle_item(text: str, bundle: Any, score: float, reason: str) -> RetrievedMemory:
+    return RetrievedMemory(
+        text=text,
+        source="bundle",
+        score=score,
+        reason=reason,
+        metadata={"bundle_id": bundle.bundle_id, "tags": list(bundle.tags)},
+    )
+
+
+def _read_legacy_entries(store: Any | None) -> list[dict[str, Any]]:
+    if store is None:
+        return []
+    if hasattr(store, "read_all"):
+        return list(store.read_all())
+    return []
+
+
+def _score_text(query: MemoryQuery, text: str) -> float:
+    keywords = MemoryStore._keywords(text)
+    tokens = {
+        token.strip(".,:;!?()[]{}\"'").lower()
+        for token in text.replace("-", " ").split()
+        if token.strip(".,:;!?()[]{}\"'")
+    }
+    score = 0.0
+    score += 8.0 * len(query.keywords & keywords)
+    score += 3.0 * len(query.terms & tokens)
+    if query.action and query.action in tokens:
+        score += 4.0
+    if query.target and query.target in tokens:
+        score += 4.0
+    if query.direction and query.direction in tokens:
+        score += 4.0
+    if query.pose_name and query.pose_name in text.lower():
+        score += 5.0
+    if query.error_terms and query.error_terms & tokens:
+        score += 6.0
+    return score
+
+
+def _dedupe_ranked(items: list[RetrievedMemory], limit: int) -> list[RetrievedMemory]:
+    ranked = sorted(items, key=lambda item: (-item.score, item.source, item.text))
+    deduped: list[RetrievedMemory] = []
+    seen: set[str] = set()
+    for item in ranked:
+        key = _dedupe_key(item.text)
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(item)
+        if len(deduped) >= limit:
+            break
+    return deduped
+
+
+def _dedupe_key(text: str) -> str:
+    return " ".join(text.lower().split())
+
+
+def _recency_bonus(recency: int) -> float:
+    return max(0.0, 3.0 - (recency * 0.1))
+
+
+_UNKNOWN_JOINT_RE = re.compile(r"joint name\(?s?\)?\s*:\s*\[([^\]]*)\]", re.IGNORECASE)
+
+
+def _is_stale_joint_lesson(text: str, known_joint_names: set[str]) -> bool:
+    """True for a lesson about joints the currently configured robot lacks.
+
+    Swapping robot backends changes the joint vocabulary, which makes old
+    "unknown joint" errors unactionable noise for the planner.
+    """
+    match = _UNKNOWN_JOINT_RE.search(text)
+    if not match:
+        return False
+    named = {part.strip(" '\"").lower() for part in match.group(1).split(",")}
+    named.discard("")
+    return bool(named) and not (named & known_joint_names)
+
+
+def _is_generic_success(text: str) -> bool:
+    lowered = text.lower().strip()
+    return any(lowered.startswith(prefix) for prefix in _GENERIC_SUCCESS_PREFIXES)
+
+
+def _first_match(tokens: set[str], candidates: set[str]) -> str | None:
+    for candidate in sorted(candidates):
+        if candidate in tokens:
+            return candidate
+    return None
+
+
+def _first_distance(tokens: set[str]) -> str | None:
+    for token in sorted(tokens):
+        if any(char.isdigit() for char in token) and any(unit in token for unit in ("cm", "mm", "m", "deg", "degree")):
+            return token
+    return None
+
+
+def _extract_pose_name(text: str) -> str | None:
+    words = text.split()
+    for index, word in enumerate(words[:-1]):
+        if word in {"pose", "named"}:
+            return words[index + 1].strip(".,:;!?()[]{}\"'")
+    if "test pose" in text:
+        return "test"
+    return None
+
+
+def _default_graph_store() -> Any | None:
+    try:
+        from memory.knowledge_graph import KnowledgeGraphStore
+
+        return KnowledgeGraphStore.default()
+    except (FileNotFoundError, ValueError):
+        return None

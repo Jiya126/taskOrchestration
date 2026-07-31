@@ -1,0 +1,251 @@
+syntax = "proto3";
+
+package roboviewer.api.v1;
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Common messages
+// ─────────────────────────────────────────────────────────────────────────────
+
+message Pose {
+  // Coordinates are relative to the selected robot's base_link. Cartesian
+  // positions are millimetres in MoveToPoseRequest.inline_pose.
+  // GetTcp/GetSavedPose/ListPoses return positions in metres. Rotations are
+  // radians in both directions.
+  double x  = 1;
+  double y  = 2;
+  double z  = 3;
+  double rx = 4;
+  double ry = 5;
+  double rz = 6;
+}
+
+message Joints {
+  repeated double values = 1;
+}
+
+message MotionParams {
+  // Tool-space velocity. Non-positive values use the runtime default (30).
+  double tool_velocity = 1;
+  // Tool-space acceleration. Non-positive values use the runtime default (30).
+  double tool_acceleration = 2;
+  // Optional robot identifier, echoed back in motion events.
+  string robot_name = 3;
+}
+
+message Status {
+  bool   success = 1;
+  string message = 2;
+}
+
+message Empty {}
+
+message RobotStateRequest {
+  // Optional robot name. Empty selects node_bridge's default robot.
+  string robot_name = 1;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Motion requests
+// ─────────────────────────────────────────────────────────────────────────────
+
+message MoveToPoseRequest {
+  string       project     = 1;
+  string       pose_name   = 2;   // optional; overrides inline_pose when set
+  Pose         inline_pose = 3;   // used when pose_name is empty; presence
+                                  // is queried via the auto-generated
+                                  // has_inline_pose() accessor on this
+                                  // message field.
+  MotionParams params      = 4;
+}
+
+message MoveToJointRequest {
+  string       project          = 1;
+  string       pose_name        = 2;
+  string       saved_joint_name = 3;
+  Joints       inline_joints    = 4;
+  MotionParams params           = 5;
+}
+
+message MoveTranslateRequest {
+  // Translation offsets in metres along the robot's base_link axes.
+  double       dx_m   = 1;
+  double       dy_m   = 2;
+  double       dz_m   = 3;
+  MotionParams params = 4;
+}
+
+message MoveToObjectRequest {
+  string       object_name = 1;
+  double       z_offset_m  = 2;  // non-positive values use 0.05
+  MotionParams params      = 3;
+}
+
+message MoveToPatternPoseRequest {
+  string       project           = 1;
+  string       pose_name         = 2;
+  int32        start_index       = 3;
+  int32        current_iteration = 4;  // caller supplies the loop variable
+  double       step_x_mm         = 5;
+  double       step_y_mm         = 6;
+  double       step_z_mm         = 7;
+  MotionParams params            = 8;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pose-save requests
+// ─────────────────────────────────────────────────────────────────────────────
+
+message SavePoseRequest {
+  string project   = 1;
+  string pose_name = 2;
+  string robot_name = 3;
+}
+
+message SaveJointAnglesRequest {
+  string project    = 1;
+  string joint_name = 2;
+  string robot_name = 3;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Scene-action requests
+// ─────────────────────────────────────────────────────────────────────────────
+
+message AttachObjectRequest {
+  string object_name = 1;
+  string target_name = 2;
+  string link_name   = 3;   // defaults to "tcp"
+}
+
+message DetachObjectRequest {
+  string object_name     = 1;
+  // Proto3 bool fields default to false when omitted.
+  bool   keep_world_pose = 2;
+}
+
+message ControlGripperRequest {
+  // true  = pick (attach object_name to gripper_name)
+  // false = place (detach object_name, optionally under release_parent_name)
+  bool   state        = 1;
+  string object_name  = 2;
+  string gripper_name = 3;   // required when state = true
+  // Informational in the current runtime; defaults to "vacuum".
+  string gripper_type = 4;
+  string release_parent_name = 5;  // optional when state = false
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Conveyor requests
+// ─────────────────────────────────────────────────────────────────────────────
+
+message ConveyorMoveToSavedStopRequest {
+  string conveyor_name = 1;
+  string stop_name     = 2;
+}
+
+message ConveyorControlRequest {
+  string conveyor_name = 1;
+  bool   running       = 2;
+}
+
+message ConveyorBatchPauseRequest {
+  string conveyor_name = 1;
+  int32  batch_count   = 2;  // must be at least 1
+  double pause_seconds = 3;  // zero disables the timed pause
+}
+
+message ConveyorResetRequest {
+  string conveyor_name = 1;
+  bool   rerun         = 2;
+}
+
+enum ConveyorPayloadTarget {
+  CONVEYOR_PAYLOAD_TARGET_UNSPECIFIED = 0;  // all payloads
+  CONVEYOR_PAYLOAD_TARGET_ALL         = 1;
+  CONVEYOR_PAYLOAD_TARGET_FIRST       = 2;
+  CONVEYOR_PAYLOAD_TARGET_LAST        = 3;
+}
+
+enum ConveyorPayloadAction {
+  CONVEYOR_PAYLOAD_ACTION_UNSPECIFIED = 0;  // hide
+  CONVEYOR_PAYLOAD_ACTION_HIDE        = 1;
+  CONVEYOR_PAYLOAD_ACTION_SHOW        = 2;
+  CONVEYOR_PAYLOAD_ACTION_DELETE      = 3;
+}
+
+message ConveyorPayloadActionRequest {
+  string                conveyor_name = 1;
+  ConveyorPayloadTarget target        = 2;
+  ConveyorPayloadAction action        = 3;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// State-read responses
+// ─────────────────────────────────────────────────────────────────────────────
+
+message GetTcpResponse {
+  Pose pose      = 1;
+  bool available = 2;
+}
+
+message GetJointsResponse {
+  Joints joints    = 1;
+  bool   available = 2;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Saved-pose listing / lookup
+// ─────────────────────────────────────────────────────────────────────────────
+
+message ListPosesRequest  { string project = 1; }
+message ListJointsRequest { string project = 1; }
+
+message PoseEntry  { string name = 1; Pose   pose   = 2; }
+message JointEntry { string name = 1; Joints joints = 2; }
+
+message ListPosesResponse  { repeated PoseEntry  poses  = 1; }
+message ListJointsResponse { repeated JointEntry joints = 1; }
+
+message GetSavedPoseRequest  { string project = 1; string name = 2; }
+message GetSavedJointRequest { string project = 1; string name = 2; }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Service
+// ─────────────────────────────────────────────────────────────────────────────
+
+service RobotControl {
+  // Motion
+  rpc MoveToPose           (MoveToPoseRequest)           returns (Status);
+  rpc MoveToJoint          (MoveToJointRequest)          returns (Status);
+  rpc MoveTranslate        (MoveTranslateRequest)        returns (Status);
+  // Reserved for compatibility. The current node_bridge object-query path is
+  // not implemented, so this RPC returns Status.success=false.
+  rpc MoveToObject         (MoveToObjectRequest)         returns (Status);
+  rpc MoveToPatternPose    (MoveToPatternPoseRequest)    returns (Status);
+
+  // Pose save
+  rpc SavePose             (SavePoseRequest)             returns (Status);
+  rpc SaveJointAngles      (SaveJointAnglesRequest)      returns (Status);
+
+  // Scene actions
+  rpc AttachObject         (AttachObjectRequest)         returns (Status);
+  rpc DetachObject         (DetachObjectRequest)         returns (Status);
+  rpc ControlGripper       (ControlGripperRequest)       returns (Status);
+
+  // Conveyor
+  rpc ConveyorMoveToSavedStop (ConveyorMoveToSavedStopRequest) returns (Status);
+  rpc ConveyorControl         (ConveyorControlRequest)         returns (Status);
+  rpc ConveyorBatchPause      (ConveyorBatchPauseRequest)      returns (Status);
+  rpc ConveyorReset           (ConveyorResetRequest)           returns (Status);
+  rpc ConveyorPayloadAction   (ConveyorPayloadActionRequest)   returns (Status);
+
+  // State-read helpers
+  rpc GetTcp    (RobotStateRequest) returns (GetTcpResponse);
+  rpc GetJoints (RobotStateRequest) returns (GetJointsResponse);
+
+  // Saved-pose registry access
+  rpc ListPoses     (ListPosesRequest)     returns (ListPosesResponse);
+  rpc ListJoints    (ListJointsRequest)    returns (ListJointsResponse);
+  rpc GetSavedPose  (GetSavedPoseRequest)  returns (GetTcpResponse);
+  rpc GetSavedJoint (GetSavedJointRequest) returns (GetJointsResponse);
+}

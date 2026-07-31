@@ -6,6 +6,22 @@ import json
 from pathlib import Path
 from typing import Any
 
+# Generic English words carry no topical signal, so matching on them makes
+# unrelated goals look similar (e.g. "make robot stand" vs "make a landing
+# page"). Robot-meaningful verbs like move/open/take are deliberately absent.
+STOPWORDS: frozenset[str] = frozenset(
+    {
+        "about", "after", "again", "also", "another", "been", "before", "being",
+        "both", "cannot", "could", "does", "doing", "done", "each", "else",
+        "every", "from", "have", "having", "here", "into", "just", "like",
+        "make", "made", "making", "more", "most", "must", "only", "other",
+        "please", "same", "should", "some", "such", "than", "that", "their",
+        "them", "then", "there", "these", "they", "this", "those", "very",
+        "what", "when", "where", "which", "while", "will", "with", "without",
+        "would", "your", "yours",
+    }
+)
+
 
 class MemoryStore:
     """Persist and recall reviewer feedback in a JSON file."""
@@ -45,4 +61,5 @@ class MemoryStore:
     @staticmethod
     def _keywords(text: str) -> set[str]:
         """Extract simple deterministic keywords from text."""
-        return {token.strip(".,:;!?()[]{}\"'").lower() for token in text.split() if len(token) > 3}
+        tokens = {token.strip(".,:;!?()[]{}\"'").lower() for token in text.split() if len(token) > 3}
+        return tokens - STOPWORDS

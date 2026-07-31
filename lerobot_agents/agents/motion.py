@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from ..capabilities.motion import MotionCapability
-from ..robot_service import RobotService
 from .base import AgentSpec
 
 SYSTEM_PROMPT = """\
@@ -24,7 +25,7 @@ unreachable, try orientation_weight=0.0 (position-only) and say so.
 """
 
 
-def motion_agent(service: RobotService) -> AgentSpec:
+def motion_agent(service: Any) -> AgentSpec:
     """Build the motion specialist agent spec bound to ``service``."""
     capability = MotionCapability(service)
     return AgentSpec(

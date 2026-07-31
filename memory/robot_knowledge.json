@@ -1,0 +1,142 @@
+{
+  "records": [
+    {
+      "facts": [
+        "For open gripper requests, call open_gripper directly and avoid unrelated arm motion skills.",
+        "After open_gripper, verify the gripper state when a state tool is available."
+      ],
+      "id": "capability.open_gripper",
+      "kind": "capability",
+      "metadata": {
+        "skill": "open_gripper"
+      },
+      "triggers": ["open gripper", "gripper open", "robot hand open"]
+    },
+    {
+      "facts": [
+        "For close gripper requests, call close_gripper directly and avoid unrelated arm motion skills.",
+        "After close_gripper, verify the gripper state when a state tool is available."
+      ],
+      "id": "capability.close_gripper",
+      "kind": "capability",
+      "metadata": {
+        "skill": "close_gripper"
+      },
+      "triggers": ["close gripper", "gripper close", "robot hand close"]
+    },
+    {
+      "facts": [
+        "For vertical up movement, read the current end-effector pose first, increase only the z-axis target, then execute a Cartesian move.",
+        "When moving up from the current pose, keep x, y, roll, pitch, and yaw unchanged unless the user asks otherwise.",
+        "After a Cartesian move, verify the final end-effector pose."
+      ],
+      "id": "procedure.move_up",
+      "kind": "procedure",
+      "metadata": {
+        "axis": "z",
+        "direction": "positive"
+      },
+      "triggers": ["move up", "robot up", "raise arm", "lift end effector", "increase z", "positive z axis"]
+    },
+    {
+      "facts": [
+        "For vertical down movement, read the current end-effector pose first, decrease only the z-axis target, then execute a Cartesian move.",
+        "When moving down from the current pose, keep x, y, roll, pitch, and yaw unchanged unless the user asks otherwise.",
+        "After a Cartesian move, verify the final end-effector pose."
+      ],
+      "id": "procedure.move_down",
+      "kind": "procedure",
+      "metadata": {
+        "axis": "z",
+        "direction": "negative"
+      },
+      "triggers": ["move down", "robot down", "lower arm", "decrease z", "negative z axis"]
+    },
+    {
+      "facts": [
+        "move_cartesian requires the current end-effector pose before creating a relative target.",
+        "move_cartesian should be followed by get_end_effector_pose to verify the outcome.",
+        "Clamp relative Cartesian targets to the configured robot safety limits before execution."
+      ],
+      "id": "skill.move_cartesian",
+      "kind": "precondition",
+      "metadata": {
+        "skill": "move_cartesian"
+      },
+      "triggers": ["cartesian move", "end effector pose", "move pose", "relative target", "x y z"]
+    },
+    {
+      "facts": [
+        "For shoulder joint rotation, resolve clockwise or anticlockwise into the configured shoulder joint direction before calling a joint movement skill.",
+        "Read current joint positions before applying a relative shoulder rotation.",
+        "Verify final joint positions after shoulder movement."
+      ],
+      "id": "capability.shoulder_joint",
+      "kind": "capability",
+      "metadata": {
+        "part": "shoulder"
+      },
+      "triggers": ["shoulder", "shoulder joint", "clockwise shoulder", "anticlockwise shoulder", "counterclockwise shoulder"]
+    },
+    {
+      "facts": [
+        "For wrist joint rotation, read current joint positions before applying the requested wrist delta.",
+        "Verify final joint positions after wrist movement."
+      ],
+      "id": "capability.wrist_joint",
+      "kind": "capability",
+      "metadata": {
+        "part": "wrist"
+      },
+      "triggers": ["wrist", "wrist joint", "move wrist", "rotate wrist"]
+    },
+    {
+      "facts": [
+        "If Present_Position sync read fails or no status packet is returned, stop motion retries and check robot power, serial port, cable connection, and motor IDs first.",
+        "Connection failures should be recovered before issuing more movement or gripper commands."
+      ],
+      "id": "recovery.present_position_sync_read",
+      "kind": "failure",
+      "metadata": {
+        "error": "Present_Position sync read"
+      },
+      "triggers": ["Present_Position", "sync read", "status packet", "connection error", "failed to sync read", "no status packet"]
+    },
+    {
+      "facts": [
+        "When the user says home, resolve it as a named pose request and move to the saved home pose if available.",
+        "Named pose movement should verify the final joint positions."
+      ],
+      "id": "pose.home",
+      "kind": "state",
+      "metadata": {
+        "pose": "home"
+      },
+      "triggers": ["home", "home pose", "take it home", "go home"]
+    },
+    {
+      "facts": [
+        "When the user says test pose, resolve it to the saved test1 pose unless a different test pose name is specified.",
+        "Before moving to a named pose, confirm that the pose exists in state memory."
+      ],
+      "id": "pose.test",
+      "kind": "state",
+      "metadata": {
+        "pose": "test1"
+      },
+      "triggers": ["test pose", "test1", "named pose", "take it to test"]
+    },
+    {
+      "facts": [
+        "For real hardware, prefer small relative movements and verify state after each movement.",
+        "Do not continue physical motion after repeated tool errors; recover the robot state first."
+      ],
+      "id": "safety.real_hardware",
+      "kind": "safety",
+      "metadata": {
+        "scope": "robot"
+      },
+      "triggers": ["real hardware", "motion", "move robot", "robot movement", "tool error"]
+    }
+  ]
+}

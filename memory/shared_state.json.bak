@@ -1,0 +1,368 @@
+[
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move the shoulder joint to 45 degreres clock wise",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move the shoulder joint to 45 degreres anti-clockwise",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "open the gripper",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "close the gripper",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "what joints do you have in robot?",
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+    ],
+    "score": 4
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move the wrist joint 45 degree",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "save this current pose as test1",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "take it to home",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "taketake it to test named pose",
+    "reviewer_feedback": [
+      "Execution succeeded: 4 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move the robot 10cm up from current pose",
+    "reviewer_feedback": [
+      "A robot skill failed: [get_joint_positions] ERROR: ConnectionError: Failed to sync read 'Present_Position' on ids=[1, 2, 3, 4, 5, 6] after 1 tries. [TxRxResult] There is no status packet!. Adjust parameters and retry.",
+      "A robot skill failed: [get_end_effector_pose] ERROR: ConnectionError: Failed to sync read 'Present_Position' on ids=[1, 2, 3, 4, 5, 6] after 1 tries. [TxRxResult] There is no status packet!. Adjust parameters and retry.",
+      "A robot skill failed: [get_end_effector_pose] ERROR: ConnectionError: Failed to sync read 'Present_Position' on ids=[1, 2, 3, 4, 5, 6] after 1 tries. [TxRxResult] There is no status packet!. Adjust parameters and retry.",
+      "A robot skill failed: [get_joint_positions] ERROR: ConnectionError: Failed to sync read 'Present_Position' on ids=[1, 2, 3, 4, 5, 6] after 1 tries. [TxRxResult] There is no status packet!. Adjust parameters and retry."
+    ],
+    "score": 0
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "open the gripper",
+    "reviewer_feedback": [
+      "A robot skill failed: [open_gripper] ERROR: ConnectionError: Failed to sync read 'Present_Position' on ids=[1, 2, 3, 4, 5, 6] after 1 tries. [TxRxResult] There is no status packet!. Adjust parameters and retry.",
+      "A robot skill failed: [close_gripper] ERROR: ConnectionError: Failed to sync read 'Present_Position' on ids=[1, 2, 3, 4, 5, 6] after 1 tries. [TxRxResult] There is no status packet!. Adjust parameters and retry."
+    ],
+    "score": 2
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "take it to test pose",
+    "reviewer_feedback": [
+      "Execution succeeded: 4 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "mvoe the robot up 10cm",
+    "reviewer_feedback": [
+      "Execution succeeded: 2 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "landing_page_outline",
+    "goal": "Create a landing page outline for an AI consulting service.",
+    "reviewer_feedback": [
+      "The draft has a complete landing-page arc from promise to CTA.",
+      "Make the audience more specific and include measurable business outcomes.",
+      "Add concrete proof points, such as examples, metrics, or short case studies."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "save this current joint angle as home",
+    "reviewer_feedback": [
+      "Execution succeeded: 2 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move the robot's base joint by 60 degrees clockwise",
+    "reviewer_feedback": [
+      "Execution succeeded: 3 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "the robot's shoulder pan joint by 60 degrees",
+    "reviewer_feedback": [
+      "Execution succeeded: 7 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move the robot's base joint by 60 degrees anti-clockwise",
+    "reviewer_feedback": [
+      "Execution succeeded: 3 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move the robot to joint angles named home",
+    "reviewer_feedback": [
+      "A robot skill failed: [move_to_saved_pose] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=80.53. Adjust parameters and retry.",
+      "A robot skill failed: [move_to_zero] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=105.05. Adjust parameters and retry.",
+      "A robot skill failed: [move_arm_joints] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=14.44. Adjust parameters and retry.",
+      "A robot skill failed: [move_arm_joints] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=24.44. Adjust parameters and retry.",
+      "A robot skill failed: [move_arm_joints] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=34.44. Adjust parameters and retry.",
+      "A robot skill failed: [move_arm_joints] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=44.44. Adjust parameters and retry.",
+      "A robot skill failed: [move_arm_joints] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=54.44. Adjust parameters and retry.",
+      "A robot skill failed: [move_arm_joints] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=8.49. Adjust parameters and retry.",
+      "A robot skill failed: [move_arm_joints] ERROR: MotionTimeoutError: Arm did not reach target within 10.0s. Largest remaining error: elbow_flex=65.32. Adjust parameters and retry."
+    ],
+    "score": 0
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "open the gripper and report the pose",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move up and close the gripper",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "perform machine tending",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "move up and close the gripper",
+    "reviewer_feedback": [
+      "Preview contains 4 goal-dependent planned action(s).",
+      "Execution would require: Requested movement distance",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 9
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "perform machine tending",
+    "reviewer_feedback": [
+      "Preview contains 6 goal-dependent planned action(s).",
+      "Execution would require: Pickup, machine approach, load, retreat, and home poses; Machine ready/safe signal and workpiece-present signal; Gripper opening and grasp verification criteria",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 7
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "open the gripper",
+    "reviewer_feedback": [
+      "Preview contains 1 goal-dependent planned action(s).",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "move ahead and then open the gripper",
+    "reviewer_feedback": [
+      "Preview contains 4 goal-dependent planned action(s).",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "do machine tending",
+    "reviewer_feedback": [
+      "Preview contains 6 goal-dependent planned action(s).",
+      "Execution would require: Pickup, machine approach, load, retreat, and home poses; Machine ready/safe signal and workpiece-present signal; Gripper opening and grasp verification criteria",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 7
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "what all do you need, ask",
+    "reviewer_feedback": [
+      "Preview contains 1 goal-dependent planned action(s).",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "move up and close the gripper",
+    "reviewer_feedback": [
+      "Preview contains 4 goal-dependent planned action(s).",
+      "Execution would require: Requested movement distance",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 9
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "perform machine tending",
+    "reviewer_feedback": [
+      "Preview contains 6 goal-dependent planned action(s).",
+      "Execution would require: Pickup, machine approach, load, retreat, and home poses; Machine ready/safe signal and workpiece-present signal; Gripper opening and grasp verification criteria",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 7
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "move ahead and flip",
+    "reviewer_feedback": [
+      "Preview contains 3 goal-dependent planned action(s).",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "what would you do to flip",
+    "reviewer_feedback": [
+      "Preview contains 1 goal-dependent planned action(s).",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "move up and close the gripper",
+    "reviewer_feedback": [
+      "Preview contains 4 goal-dependent planned action(s).",
+      "Execution would require: Requested movement distance",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 9
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_plan_preview",
+    "goal": "perform machine tending",
+    "reviewer_feedback": [
+      "Preview contains 6 goal-dependent planned action(s).",
+      "Execution would require: Pickup, machine approach, load, retreat, and home poses; Machine ready/safe signal and workpiece-present signal; Gripper opening and grasp verification criteria",
+      "Nothing was executed; this verdict checks plan completeness only."
+    ],
+    "score": 7
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move up",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move up 10cm",
+    "reviewer_feedback": [
+      "Execution succeeded: 3 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "i dont see robot moving",
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+    ],
+    "score": 4
+  }
+]

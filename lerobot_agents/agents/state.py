@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from ..capabilities.state import StateCapability
-from ..robot_service import RobotService
 from .base import AgentSpec
 
 SYSTEM_PROMPT = """\
@@ -20,7 +21,7 @@ motion and gripper agents.
 """
 
 
-def state_agent(service: RobotService) -> AgentSpec:
+def state_agent(service: Any) -> AgentSpec:
     """Build the state/perception specialist agent spec bound to ``service``."""
     capability = StateCapability(service)
     return AgentSpec(
