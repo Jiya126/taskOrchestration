@@ -26,9 +26,18 @@ class DeterministicDescriber:
         verdict = results.get("verdict", {})
         approved = bool(verdict.get("approved", False))
         errors = results.get("tool_errors", []) or []
+        failure_type = verdict.get("failure_type")
+        required_tools = verdict.get("required_tools", []) or []
+        actual_tools = verdict.get("actual_tools", []) or []
         rating = (human_feedback or {}).get("rating")
 
         parts = [f"{goal}: {'succeeded' if approved else 'failed'}"]
+        if failure_type:
+            parts.append(str(failure_type))
+        if actual_tools:
+            parts.append("tools: " + ", ".join(str(item) for item in actual_tools))
+        elif required_tools:
+            parts.append("required: " + ", ".join(str(item) for item in required_tools))
         if errors:
             parts.append(f"{len(errors)} error(s)")
         if rating:
@@ -39,6 +48,10 @@ class DeterministicDescriber:
         for call in response.get("tool_calls", []) or []:
             if isinstance(call, dict) and call.get("name"):
                 tags.add(str(call["name"]).lower())
+        for tool in [*required_tools, *actual_tools]:
+            tags.add(str(tool).lower())
+        if failure_type:
+            tags.add(str(failure_type).lower())
         tags.add("success" if approved else "failure")
         if rating and rating != "good":
             tags.add("human-corrected")

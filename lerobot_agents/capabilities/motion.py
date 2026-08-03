@@ -179,7 +179,7 @@ class MotionCapability(Capability):
         return move_arm_joints
 
     def skills(self) -> list[Skill]:
-        return [
+        skills = [
             Skill("move_arm_joints", _doc(self.move_arm_joints), safe(self.move_arm_joints)),
             Skill("move_to_pose", _doc(self.move_to_pose), safe(self.move_to_pose)),
             Skill(
@@ -193,8 +193,10 @@ class MotionCapability(Capability):
                 _doc(self.move_to_saved_pose),
                 safe(self.move_to_saved_pose),
             ),
-            Skill("solve_ik", _doc(self.solve_ik), safe(self.solve_ik)),
         ]
+        if getattr(self.service, "supports_solve_ik", True):
+            skills.append(Skill("solve_ik", _doc(self.solve_ik), safe(self.solve_ik)))
+        return skills
 
 
 def _resolve_joint_names(service: Any) -> tuple[str, ...]:

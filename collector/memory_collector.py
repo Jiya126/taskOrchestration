@@ -11,6 +11,7 @@ from typing import Any
 
 from collector.describer import DeterministicDescriber
 from collector.feedback_prompter import NoopFeedbackPrompter
+from agents.robot_contracts import lesson_from_review
 from memory.bundle import MemoryBundle
 from memory.bundle_store import BundleStore
 
@@ -50,11 +51,18 @@ class MemoryCollector:
                 "approved": bool(review.get("approved", False)),
                 "score": int(review.get("score", 0)),
                 "feedback": list(review.get("feedback", [])),
+                "failure_type": review.get("failure_type"),
+                "required_tools": list(review.get("required_tools", []) or []),
+                "actual_tools": list(review.get("actual_tools", []) or []),
+                "observations": dict(review.get("observations", {}) or {}),
+                "lesson": lesson_from_review(review),
+                "recommended_next_instruction": review.get("recommended_next_instruction", ""),
             },
             "telemetry": list(getattr(run_context, "telemetry", [])),
         }
 
         human_feedback = self.feedback_prompter.request(run_context)
+        lesson = _build_lesson(draft, review, results)
         description, tags = self.describer.summarize(context, response, results, human_feedback)
 
         run_record = result.get("run_record", {}) or {}
@@ -70,6 +78,7 @@ class MemoryCollector:
             context=context,
             response=response,
             results=results,
+            lesson=lesson,
             human_feedback=human_feedback,
             provenance=provenance,
             description=description,
@@ -78,3 +87,28 @@ class MemoryCollector:
         )
         self.bundle_store.write(bundle)
         return bundle
+
+
+def _build_lesson(
+    draft: dict[str, Any],
+    review: dict[str, Any],
+    results: dict[str, Any],
+) -> dict[str, Any]:
+    """Build a compact, reusable lesson alongside the raw run bundle."""
+    approved = bool(review.get("approved", False))
+    failure_type = review.get("failure_type")
+    observations = dict(review.get("observations", {}) or draft.get("observations", {}) or {})
+    outcome = "success" if approved else "failure"
+    if observations.get("gripper_mode") == "logical":
+        outcome = "logical-only" if approved else outcome
+    return {
+        "intent": dict(draft.get("intent", {}) or {}),
+        "outcome": outcome,
+        "required_tools": list(review.get("required_tools", []) or draft.get("expected_tools", []) or []),
+        "actual_tools": list(review.get("actual_tools", []) or draft.get("actual_tools", []) or []),
+        "observations": observations,
+        "failure_type": failure_type,
+        "lesson": lesson_from_review(review),
+        "recommended_next_instruction": review.get("recommended_next_instruction", ""),
+        "tool_errors": list(results.get("tool_errors", []) or []),
+    }

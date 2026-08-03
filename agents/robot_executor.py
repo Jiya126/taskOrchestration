@@ -22,6 +22,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from agents.robot_contracts import (
+    actual_tool_names,
+    expected_tools_for_intent,
+    parse_observations,
+    parse_robot_intent,
+    tool_classes,
+)
+
 
 @dataclass
 class RobotExecutorAgent:
@@ -72,17 +80,35 @@ class RobotExecutorAgent:
                         seen_results,
                     )
 
+        intent = parse_robot_intent(goal)
+        expected_tools = expected_tools_for_intent(intent)
+        actual_tools = actual_tool_names(tool_calls, tool_results)
+        observations = parse_observations(tool_results)
+        classes = tool_classes(actual_tools)
+
         return {
             "goal": goal,
             "instruction": instruction,
             "artifact_type": "robot_execution",
             "task_ids_used": [node.id for node in getattr(task_graph, "nodes", [])],
+            "intent": intent,
+            "expected_tools": expected_tools,
+            "actual_tools": actual_tools,
+            "tool_classes": classes,
+            "observations": observations,
             "tool_calls": tool_calls,
             "tool_results": tool_results,
             "tool_errors": tool_errors,
             "transcript": transcript,
             "sections": self._build_sections(
-                transcript, tool_calls, tool_results, tool_errors
+                transcript,
+                tool_calls,
+                tool_results,
+                tool_errors,
+                intent,
+                expected_tools,
+                actual_tools,
+                observations,
             ),
         }
 
@@ -202,6 +228,10 @@ class RobotExecutorAgent:
         tool_calls: list[dict[str, Any]],
         tool_results: list[dict[str, str]],
         tool_errors: list[str],
+        intent: dict[str, Any],
+        expected_tools: list[str],
+        actual_tools: list[str],
+        observations: dict[str, Any],
     ) -> list[dict[str, str]]:
         """Render an inspectable, Reviewer-friendly summary of the run."""
         steps = "\n".join(f"- [{item['node']}] {item['content']}" for item in transcript)
@@ -211,15 +241,23 @@ class RobotExecutorAgent:
         results = "\n".join(
             f"- {item['name']}: {item['content']}" for item in tool_results
         )
-        action_count = max(len(tool_calls), len(tool_results))
+        action_tools = [
+            name for name in actual_tools if name not in {"get_joint_positions", "get_end_effector_pose", "list_saved_poses"}
+        ]
         if tool_errors:
             summary = f"{len(tool_errors)} error(s): " + " ; ".join(tool_errors)
-        elif action_count:
-            summary = f"Completed {action_count} robot action(s) with no errors."
+        elif action_tools:
+            summary = f"Completed tool(s): {', '.join(action_tools)}."
+        elif actual_tools:
+            summary = f"Observed state with tool(s): {', '.join(actual_tools)}."
         else:
             summary = "No robot tools were called."
 
         return [
+            {"title": "Intent", "content": str(intent)},
+            {"title": "Expected Tools", "content": ", ".join(expected_tools) or "(none inferred)"},
+            {"title": "Actual Tools", "content": ", ".join(actual_tools) or "(none)"},
+            {"title": "Observations", "content": str(observations) if observations else "(none)"},
             {"title": "Executed Steps", "content": steps or "(no agent output)"},
             {"title": "Tool Calls", "content": calls or "(none)"},
             {"title": "Tool Results", "content": results or "(none)"},

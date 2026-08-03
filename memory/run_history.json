@@ -565,5 +565,725 @@
     "event_count": 8,
     "task_count": 7,
     "draft_section_count": 4
+  },
+  {
+    "run_id": "da3e9788-cdb3-4f48-b7d5-297deafff468",
+    "timestamp": "2026-08-03T05:51:59.141644+00:00",
+    "goal": "move 10 cm up",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "8e5eef69-7857-4f80-9d9f-7316bcb6eaf1",
+    "timestamp": "2026-08-03T05:52:42.013096+00:00",
+    "goal": "go to home pose and then move sideways",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "78e70db6-6b86-48e6-8798-50ebcb316478",
+    "timestamp": "2026-08-03T05:53:32.332286+00:00",
+    "goal": "you went to the home pose but didnot move sideways later",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "af13f59b-0ea8-47b9-86da-4fe4ba3e6bbe",
+    "timestamp": "2026-08-03T05:54:10.012122+00:00",
+    "goal": "move to your left",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "b7670a32-547e-49fe-bf4b-4917b26b5bc3",
+    "timestamp": "2026-08-03T05:54:51.656614+00:00",
+    "goal": "move to your left by big amount",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "e0f2de3f-36dc-4d44-96d9-547976afe601",
+    "timestamp": "2026-08-03T05:55:13.397894+00:00",
+    "goal": "where did you just moved?",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "27d4a29a-0f40-41d2-8fc6-d92d65fd40f7",
+    "timestamp": "2026-08-03T06:01:45.997681+00:00",
+    "goal": "move to home pose and then go left",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "547f0d50-61d5-4710-85f4-e535736ec8bc",
+    "timestamp": "2026-08-03T06:02:27.621235+00:00",
+    "goal": "move right",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "d990e059-6fa4-4184-8ae4-9275f82c3667",
+    "timestamp": "2026-08-03T06:02:47.513208+00:00",
+    "goal": "close gripper and stand straight",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "849c8c21-0aa3-45e1-bddd-794ec3673150",
+    "timestamp": "2026-08-03T06:28:13.564642+00:00",
+    "goal": "move to home pose and stand straight",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "b57e8440-1b13-4b5e-97f0-104f3d2c6b9b",
+    "timestamp": "2026-08-03T06:28:27.913458+00:00",
+    "goal": "stand straight in z direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "55231367-6f47-4656-94ea-77197915ff85",
+    "timestamp": "2026-08-03T06:29:09.362074+00:00",
+    "goal": "close gripper",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "b52ef69d-f911-476d-a962-c93dc8d60f9f",
+    "timestamp": "2026-08-03T08:23:58.172547+00:00",
+    "goal": "close gripper",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "419238f9-a78d-4dae-b95a-b3c0c02b8b9c",
+    "timestamp": "2026-08-03T08:41:05.676224+00:00",
+    "goal": "close gripper and move 10 cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "800a5d58-7b07-42c4-8bfb-3df6ece9a1a9",
+    "timestamp": "2026-08-03T08:42:07.127857+00:00",
+    "goal": "move to home pose",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "ffff5190-6fc9-40a7-a924-c5650287a57b",
+    "timestamp": "2026-08-03T08:42:38.424921+00:00",
+    "goal": "move 200 cm up",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "2b6ddc85-0f29-44f1-8cdb-5ac5f42bddaf",
+    "timestamp": "2026-08-03T08:43:00.766304+00:00",
+    "goal": "move up and stand staight",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "44fc3f3a-539e-4b5a-882a-bf3eb950aada",
+    "timestamp": "2026-08-03T09:02:18.782785+00:00",
+    "goal": "move up 20 cm",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "657c86fa-fa9c-4a50-8cb7-03992e89e403",
+    "timestamp": "2026-08-03T09:03:07.571488+00:00",
+    "goal": "move up by 50 cm",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "b9e128fd-03b4-4abe-b790-6090f29cfb79",
+    "timestamp": "2026-08-03T09:04:06.231633+00:00",
+    "goal": "move up by 30 cm and then go left",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "6554b667-0ddb-48e4-a664-c4f7ffbed1d3",
+    "timestamp": "2026-08-03T09:04:23.951687+00:00",
+    "goal": "stand straight in z direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "21a921f5-4c24-4860-928d-201419b68a52",
+    "timestamp": "2026-08-03T09:09:36.720471+00:00",
+    "goal": "open gripper and move 10 cm u[p",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 8,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "2928010b-39ad-49c6-875e-c1d34450b3e0",
+    "timestamp": "2026-08-03T09:10:02.508620+00:00",
+    "goal": "move 10 cm down, close the gripper and then move left",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 8,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "53d24f68-6413-4cf0-9c74-0d82d188dde3",
+    "timestamp": "2026-08-03T09:11:02.543385+00:00",
+    "goal": "move arm 10 cm down and close the gripper",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "da2636b8-bbdb-4ecc-bb3c-824d0f1c2987",
+    "timestamp": "2026-08-03T09:11:20.988727+00:00",
+    "goal": "move 10 cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "da494db6-ddc7-4258-9f79-8f8fb7f24d82",
+    "timestamp": "2026-08-03T09:11:38.547471+00:00",
+    "goal": "open the gripper and then move right",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 8,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "c01470c0-a0c4-425d-adb4-e4c4900cd4cf",
+    "timestamp": "2026-08-03T09:12:07.335604+00:00",
+    "goal": "open gripper and move towards right",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "6a8ca4dd-e348-43af-a424-bc1c71a9b041",
+    "timestamp": "2026-08-03T09:12:35.975013+00:00",
+    "goal": "move right and then 20 cm upwards",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "88198b87-dbdc-4998-be67-3aaa8cb83c6f",
+    "timestamp": "2026-08-03T09:12:54.938607+00:00",
+    "goal": "move to home pose",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "5321a5c6-b348-449c-93c1-afcb4d8ad38f",
+    "timestamp": "2026-08-03T09:13:23.441023+00:00",
+    "goal": "go up and then move all the way to left",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "112d5220-0dac-446b-8e5f-9f735e51f654",
+    "timestamp": "2026-08-03T09:13:53.500296+00:00",
+    "goal": "move all the way to right",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "4b79336a-2241-454e-97ac-a9ce9e607abe",
+    "timestamp": "2026-08-03T09:14:09.305967+00:00",
+    "goal": "go to the position of Box",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "c5bb7c0b-4aed-4ba8-b4a2-e990ba43936d",
+    "timestamp": "2026-08-03T09:14:26.554383+00:00",
+    "goal": "move to the Box",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "15b21e18-cc46-4924-b501-0e22c3bdb265",
+    "timestamp": "2026-08-03T09:15:04.258125+00:00",
+    "goal": "stand straight",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "64c4ba27-8de6-486a-b1e4-d71c05b6abe3",
+    "timestamp": "2026-08-03T09:15:31.027217+00:00",
+    "goal": "stand straight in z direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "b9bd5125-7ac6-47f5-87df-2d978877ef4d",
+    "timestamp": "2026-08-03T09:16:29.653973+00:00",
+    "goal": "stand such that it looks like standing in z direction with gripper facing upwards",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 4
+  },
+  {
+    "run_id": "8d92fa46-bf8c-4b73-bcdf-fa234dcc73c2",
+    "timestamp": "2026-08-03T09:42:38.475783+00:00",
+    "goal": "move up straight",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "e07cc2cb-efda-449a-9ce1-935d1a181beb",
+    "timestamp": "2026-08-03T09:43:22.645772+00:00",
+    "goal": "go to home pose and then detach the object",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "2538e931-9a65-41b3-b12b-57739906900a",
+    "timestamp": "2026-08-03T09:43:54.920730+00:00",
+    "goal": "why did you move to another pose. go to home pose",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "12bde276-e554-4cd1-a143-6510d55aceae",
+    "timestamp": "2026-08-03T09:44:26.263681+00:00",
+    "goal": "go to home pose",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "daac0282-def6-44c0-9db6-46ae0b3233d9",
+    "timestamp": "2026-08-03T09:45:58.009599+00:00",
+    "goal": "complete the motion",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 5,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "d44b5dd1-d3ae-43eb-b92a-a1650f48719f",
+    "timestamp": "2026-08-03T09:46:25.149839+00:00",
+    "goal": "go to home pose",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "4d4f93fe-a47e-4916-ae71-3e20079c3215",
+    "timestamp": "2026-08-03T09:46:52.421628+00:00",
+    "goal": "move 30 cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "5b0b0066-fe93-42a0-b9c2-11772e6e73c3",
+    "timestamp": "2026-08-03T09:47:16.070355+00:00",
+    "goal": "in this position only, make robot arm stretchin x direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "17a799c7-86ef-43a0-aa1b-de0080e918bb",
+    "timestamp": "2026-08-03T09:48:31.754908+00:00",
+    "goal": "in the current pose, go left and move i all leftwards",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 8,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "61388a70-28b4-42f8-bd2c-284ba37ccbba",
+    "timestamp": "2026-08-03T09:49:11.321463+00:00",
+    "goal": "go all the way to right and stretch in X direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "09fb3def-9f47-4f8f-936b-9cb6b46fc8aa",
+    "timestamp": "2026-08-03T09:49:27.663252+00:00",
+    "goal": "stretch more in X direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "3c2d5ed0-8df7-4333-baaa-61e0af1b9a23",
+    "timestamp": "2026-08-03T09:49:52.405948+00:00",
+    "goal": "move to home",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 6,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "cf61c205-8b30-4dc4-94a2-14277ac182f8",
+    "timestamp": "2026-08-03T09:50:25.970683+00:00",
+    "goal": "go 10 cm up",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "f1b52457-4e31-4e2e-9e06-bddaf89716f2",
+    "timestamp": "2026-08-03T09:50:42.891391+00:00",
+    "goal": "attach box",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 4,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "3fb41dc5-7030-45f8-a87f-e64da4d1a400",
+    "timestamp": "2026-08-03T09:51:22.084400+00:00",
+    "goal": "attach box to robot or grippr",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "76cac7c3-5697-4a16-94b8-b9b88c2cf93b",
+    "timestamp": "2026-08-03T09:52:01.584639+00:00",
+    "goal": "open gripper and move 10cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "52f2e823-e5ed-47bb-a82a-35a67dcfa697",
+    "timestamp": "2026-08-03T09:53:24.911281+00:00",
+    "goal": "connect object to gripper, move 20 cm up and face the gripper downwards",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "5615f712-562a-4591-80df-69384b620c8f",
+    "timestamp": "2026-08-03T10:22:38.182855+00:00",
+    "goal": "detach object and move 10 cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "6544cb00-9eae-4ff4-a469-800eec74726a",
+    "timestamp": "2026-08-03T10:23:14.264010+00:00",
+    "goal": "is object detached?",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 5,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "f32dfae9-4b11-4a9b-b938-e8853c1b49b2",
+    "timestamp": "2026-08-03T10:23:45.760399+00:00",
+    "goal": "open gripper",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 5,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "b7c55677-0f68-4a80-9a0f-1885952b759d",
+    "timestamp": "2026-08-03T10:25:47.636729+00:00",
+    "goal": "move to home",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 6,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "a541889e-6170-4f61-a5e5-7d4aae7ed445",
+    "timestamp": "2026-08-03T10:26:02.492072+00:00",
+    "goal": "move to box",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "72370140-2ef4-490f-a22c-d8da91d2cc27",
+    "timestamp": "2026-08-03T10:26:56.559043+00:00",
+    "goal": "move 10cm upwards",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "0c1b0fa1-36d1-4a91-80fa-c282f266d8bc",
+    "timestamp": "2026-08-03T10:34:09.086200+00:00",
+    "goal": "move to home",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 6,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "a66060e8-4f53-44de-a558-c08a6e296b45",
+    "timestamp": "2026-08-03T10:34:26.994746+00:00",
+    "goal": "go 10 cm up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "95d22ae8-8315-48ea-b035-d0875e7e43ab",
+    "timestamp": "2026-08-03T10:35:00.954056+00:00",
+    "goal": "attach object to gripper and then move 20 cm upwards",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "3aa54c81-b384-4619-9b43-41551a5723bf",
+    "timestamp": "2026-08-03T10:35:15.438073+00:00",
+    "goal": "move to home pose",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "0123f209-5950-49c9-97af-c732707eae0d",
+    "timestamp": "2026-08-03T10:36:03.041162+00:00",
+    "goal": "detach object and go 10 cm in right",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "84e6fc01-c7a8-4319-af5b-22a02316bd60",
+    "timestamp": "2026-08-03T10:36:39.116496+00:00",
+    "goal": "move 10 cm to right",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "4a3777a4-07c0-44ca-9e75-69230bf345ec",
+    "timestamp": "2026-08-03T10:37:02.884725+00:00",
+    "goal": "go 19cm left",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "a8764108-7ae4-419a-960c-4f17b44a29c4",
+    "timestamp": "2026-08-03T10:37:47.911390+00:00",
+    "goal": "move such that robo stands straight up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "b21dc4a0-7980-4bd7-bbc5-91ebdde8a821",
+    "timestamp": "2026-08-03T10:38:24.906872+00:00",
+    "goal": "no, move in opposite direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "f009c25e-8372-49a5-a2a7-ed3c6b90404a",
+    "timestamp": "2026-08-03T10:39:26.781506+00:00",
+    "goal": "there was no movement. you should move to the opposite direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "81db75e7-7fd7-4974-a2a0-0fc1f23f7c2f",
+    "timestamp": "2026-08-03T10:40:02.092344+00:00",
+    "goal": "the movement you made is backward movement. move upwards",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "6452745a-812b-4263-81e9-24c5c49724ff",
+    "timestamp": "2026-08-03T10:40:37.175810+00:00",
+    "goal": "go more upwards",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "b562c489-320d-4535-91af-d5a61a4fc2b8",
+    "timestamp": "2026-08-03T10:41:00.837461+00:00",
+    "goal": "move more up",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "e6708ec9-0054-447e-ab70-b01b9fe5a41f",
+    "timestamp": "2026-08-03T10:58:50.241752+00:00",
+    "goal": "go up and stand straight",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "8771977b-6013-4ac2-b29e-40c33fc6ae16",
+    "timestamp": "2026-08-03T11:00:45.743372+00:00",
+    "goal": "connect the object to gripper and then make robot stand straight in another direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 4,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "0b022e1a-2445-4494-bc4d-08f4a84e8e25",
+    "timestamp": "2026-08-03T11:10:03.177759+00:00",
+    "goal": "go to home",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 6,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "50eae863-eed9-44c3-a7c8-253bf4c5efa0",
+    "timestamp": "2026-08-03T11:10:32.400692+00:00",
+    "goal": "close gripper and then move upwards",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 8,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "0bee94db-297c-417c-983d-90276665759e",
+    "timestamp": "2026-08-03T11:11:16.515076+00:00",
+    "goal": "go more up and stand straight in the z direction",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "390dacf0-e8b0-474f-b6fc-31565503abc7",
+    "timestamp": "2026-08-03T11:11:47.555944+00:00",
+    "goal": "face gripper downwards",
+    "approved": true,
+    "event_count": 8,
+    "task_count": 7,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "74c6dcb4-e07f-4984-b6f5-d0845e57fec7",
+    "timestamp": "2026-08-03T11:16:47.177235+00:00",
+    "goal": "go home",
+    "approved": false,
+    "event_count": 11,
+    "task_count": 6,
+    "draft_section_count": 8
+  },
+  {
+    "run_id": "45cfbd64-9276-4a2c-9227-10d9a759c30e",
+    "timestamp": "2026-08-03T11:17:36.284481+00:00",
+    "goal": "move to homw",
+    "approved": true,
+    "event_count": 11,
+    "task_count": 7,
+    "draft_section_count": 8
   }
 ]

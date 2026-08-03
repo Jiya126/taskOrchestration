@@ -316,5 +316,1597 @@
       "Execution succeeded: 2 robot action(s) ran with no errors."
     ],
     "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move 10 cm up",
+    "reviewer_feedback": [
+      "Execution succeeded: 3 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "go to home pose and then move sideways",
+    "reviewer_feedback": [
+      "A robot skill failed: [move_to_saved_pose] ERROR: RuntimeError: No pose specified for move_to_pose. Adjust parameters and retry."
+    ],
+    "score": 6
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "you went to the home pose but didnot move sideways later",
+    "reviewer_feedback": [
+      "Execution succeeded: 3 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move to your left",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move to your left by big amount",
+    "reviewer_feedback": [
+      "Execution succeeded: 7 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "where did you just moved?",
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+    ],
+    "score": 4
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move to home pose and then go left",
+    "reviewer_feedback": [
+      "Execution succeeded: 2 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move right",
+    "reviewer_feedback": [
+      "Execution succeeded: 2 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "close gripper and stand straight",
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+    ],
+    "score": 4
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move to home pose and stand straight",
+    "reviewer_feedback": [
+      "Execution succeeded: 2 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "stand straight in z direction",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "close gripper",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "close gripper",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "close gripper and move 10 cm up",
+    "reviewer_feedback": [
+      "Execution succeeded: 4 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move to home pose",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move 200 cm up",
+    "reviewer_feedback": [
+      "Execution succeeded: 2 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move up and stand staight",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move up 20 cm",
+    "reviewer_feedback": [
+      "Execution succeeded: 3 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move up by 50 cm",
+    "reviewer_feedback": [
+      "Execution succeeded: 3 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move up by 30 cm and then go left",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "stand straight in z direction",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "open gripper and move 10 cm u[p",
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+    ],
+    "score": 4
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move 10 cm down, close the gripper and then move left",
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+    ],
+    "score": 4
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move arm 10 cm down and close the gripper",
+    "reviewer_feedback": [
+      "Execution succeeded: 3 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move 10 cm up",
+    "reviewer_feedback": [
+      "Execution succeeded: 2 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "open the gripper and then move right",
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+    ],
+    "score": 4
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "open gripper and move towards right",
+    "reviewer_feedback": [
+      "Execution succeeded: 4 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move right and then 20 cm upwards",
+    "reviewer_feedback": [
+      "Execution succeeded: 4 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move to home pose",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "go up and then move all the way to left",
+    "reviewer_feedback": [
+      "Execution succeeded: 2 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move all the way to right",
+    "reviewer_feedback": [
+      "Execution succeeded: 4 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "go to the position of Box",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "move to the Box",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "stand straight",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "goal": "stand straight in z direction",
+    "reviewer_feedback": [
+      "Execution succeeded: 1 robot action(s) ran with no errors."
+    ],
+    "score": 10
+  },
+  {
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "goal": "stand such that it looks like standing in z direction with gripper facing upwards",
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+    ],
+    "score": 4
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "save_current_pose",
+      "move_to_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move up straight",
+    "intent": {
+      "action": "move",
+      "direction": "up",
+      "distance": null,
+      "goal": "move up straight",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, save_current_pose, move_to_pose.",
+      "Successful tool pattern for this goal: get_end_effector_pose, save_current_pose, move_to_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "list_saved_poses",
+      "move_to_saved_pose",
+      "move_to_zero",
+      "open_gripper"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go to home pose and then detach the object",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "go to home pose and then detach the object",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): list_saved_poses, move_to_saved_pose, move_to_zero, open_gripper.",
+      "Successful tool pattern for this goal: list_saved_poses, move_to_saved_pose, move_to_zero, open_gripper."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "list_saved_poses"
+    ],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "missing_required_tool",
+    "goal": "why did you move to another pose. go to home pose",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "why did you move to another pose. go to home pose",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "Retry by calling one of the required tool(s): move_to_zero, move_to_saved_pose.",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Goal requested one of ['move_to_zero', 'move_to_saved_pose'], but actual tools were ['list_saved_poses'].",
+      "Only non-action tools ran (['list_saved_poses']); the requested robot action was not executed.",
+      "Do not approve action goals when only observation tools ran.",
+      "Retry by calling one of the required tool(s): move_to_zero, move_to_saved_pose."
+    ],
+    "score": 0
+  },
+  {
+    "actual_tools": [
+      "list_saved_poses",
+      "get_joint_positions",
+      "get_end_effector_pose"
+    ],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "missing_required_tool",
+    "goal": "go to home pose",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "go to home pose",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "Retry by calling one of the required tool(s): move_to_zero, move_to_saved_pose.",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Goal requested one of ['move_to_zero', 'move_to_saved_pose'], but actual tools were ['list_saved_poses', 'get_joint_positions', 'get_end_effector_pose'].",
+      "Only non-action tools ran (['list_saved_poses', 'get_joint_positions', 'get_end_effector_pose']); the requested robot action was not executed.",
+      "Do not approve action goals when only observation tools ran.",
+      "Retry by calling one of the required tool(s): move_to_zero, move_to_saved_pose."
+    ],
+    "score": 0
+  },
+  {
+    "actual_tools": [],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "no_tools_called",
+    "goal": "complete the motion",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "complete the motion",
+      "target": null
+    },
+    "recommended_next_instruction": "Retry with a concrete robot tool call and verify the resulting state.",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill.",
+      "No tools ran; call the tool that directly matches the robot goal.",
+      "Retry with a concrete robot tool call and verify the resulting state."
+    ],
+    "score": 3
+  },
+  {
+    "actual_tools": [
+      "list_saved_poses",
+      "get_joint_positions",
+      "get_end_effector_pose"
+    ],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "missing_required_tool",
+    "goal": "go to home pose",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "go to home pose",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "Retry by calling one of the required tool(s): move_to_zero, move_to_saved_pose.",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Goal requested one of ['move_to_zero', 'move_to_saved_pose'], but actual tools were ['list_saved_poses', 'get_joint_positions', 'get_end_effector_pose'].",
+      "Only non-action tools ran (['list_saved_poses', 'get_joint_positions', 'get_end_effector_pose']); the requested robot action was not executed.",
+      "Do not approve action goals when only observation tools ran.",
+      "Retry by calling one of the required tool(s): move_to_zero, move_to_saved_pose."
+    ],
+    "score": 0
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "save_current_pose",
+      "move_to_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move 30 cm up",
+    "intent": {
+      "action": "move",
+      "direction": "up",
+      "distance": "30cm",
+      "goal": "move 30 cm up",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, save_current_pose, move_to_pose.",
+      "Successful tool pattern for this goal: get_end_effector_pose, save_current_pose, move_to_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "get_joint_positions"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "in this position only, make robot arm stretchin x direction",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "in this position only, make robot arm stretchin x direction",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, get_joint_positions.",
+      "Successful tool pattern for this goal: get_end_effector_pose, get_joint_positions."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "list_saved_poses",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "in the current pose, go left and move i all leftwards",
+    "intent": {
+      "action": "move",
+      "direction": "left",
+      "distance": null,
+      "goal": "in the current pose, go left and move i all leftwards",
+      "target": "pose"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_joint_positions, get_end_effector_pose, list_saved_poses, move_translate.",
+      "Successful tool pattern for this goal: get_joint_positions, get_end_effector_pose, list_saved_poses, move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "move_translate",
+      "list_saved_poses"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go all the way to right and stretch in X direction",
+    "intent": {
+      "action": "go",
+      "direction": "right",
+      "distance": null,
+      "goal": "go all the way to right and stretch in X direction",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_joint_positions, get_end_effector_pose, move_translate, list_saved_poses.",
+      "Successful tool pattern for this goal: get_joint_positions, get_end_effector_pose, move_translate, list_saved_poses."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "list_saved_poses"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "stretch more in X direction",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "stretch more in X direction",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_joint_positions, get_end_effector_pose, list_saved_poses.",
+      "Successful tool pattern for this goal: get_joint_positions, get_end_effector_pose, list_saved_poses."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "list_saved_poses",
+      "move_to_zero"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move to home",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "move to home",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_joint_positions, get_end_effector_pose, list_saved_poses, move_to_zero.",
+      "Successful tool pattern for this goal: get_joint_positions, get_end_effector_pose, list_saved_poses, move_to_zero."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "save_current_pose",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go 10 cm up",
+    "intent": {
+      "action": "go",
+      "direction": "up",
+      "distance": "10cm",
+      "goal": "go 10 cm up",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, save_current_pose, move_translate.",
+      "Successful tool pattern for this goal: get_end_effector_pose, save_current_pose, move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "no_tools_called",
+    "goal": "attach box",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "attach box",
+      "target": null
+    },
+    "recommended_next_instruction": "Retry with a concrete robot tool call and verify the resulting state.",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill.",
+      "No tools ran; call the tool that directly matches the robot goal.",
+      "Retry with a concrete robot tool call and verify the resulting state."
+    ],
+    "score": 3
+  },
+  {
+    "actual_tools": [
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "move_to_zero",
+      "move_translate",
+      "close_gripper"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "attach box to robot or grippr",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "attach box to robot or grippr",
+      "target": "robot"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_joint_positions, get_end_effector_pose, move_to_zero, move_translate, close_gripper.",
+      "Successful tool pattern for this goal: get_joint_positions, get_end_effector_pose, move_to_zero, move_translate, close_gripper."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "open_gripper",
+      "get_joint_positions",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "open gripper and move 10cm up",
+    "intent": {
+      "action": "open",
+      "direction": "up",
+      "distance": "10cm",
+      "goal": "open gripper and move 10cm up",
+      "target": "gripper"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "open_gripper",
+      "set_gripper_opening"
+    ],
+    "reviewer_feedback": [
+      "Verified logical gripper state: gripper=100.00 after tool(s): open_gripper, get_joint_positions, move_translate.",
+      "For open gripper goals, use open_gripper, get_joint_positions, move_translate and verify the gripper state afterwards."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "open_gripper",
+      "close_gripper",
+      "set_gripper_opening"
+    ],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "tool_error",
+    "goal": "connect object to gripper, move 20 cm up and face the gripper downwards",
+    "intent": {
+      "action": "move",
+      "direction": "up",
+      "distance": "20cm",
+      "goal": "connect object to gripper, move 20 cm up and face the gripper downwards",
+      "target": "gripper"
+    },
+    "recommended_next_instruction": "Call move_translate, then call get_joint_positions and verify the gripper value matches the requested open/close state.",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "A robot skill failed: [open_gripper] ERROR: RuntimeError: 'Box' is not currently attached to a host.. Adjust parameters and retry.",
+      "A robot skill failed: [open_gripper] ERROR: RuntimeError: 'Box' is not currently attached to a host.. Adjust parameters and retry.",
+      "Goal requested one of ['move_translate', 'move_to_pose', 'move_arm_joints', 'move_to_saved_pose'], but actual tools were ['open_gripper', 'close_gripper', 'set_gripper_opening'].",
+      "For this goal, call one of ['move_translate', 'move_to_pose', 'move_arm_joints', 'move_to_saved_pose']; state reads alone are not success for action goals.",
+      "Call move_translate, then call get_joint_positions and verify the gripper value matches the requested open/close state."
+    ],
+    "score": 0
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "save_current_pose",
+      "get_joint_positions",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "detach object and move 10 cm up",
+    "intent": {
+      "action": "move",
+      "direction": "up",
+      "distance": "10cm",
+      "goal": "detach object and move 10 cm up",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, save_current_pose, get_joint_positions, move_translate.",
+      "Successful tool pattern for this goal: get_end_effector_pose, save_current_pose, get_joint_positions, move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "get_joint_positions"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "is object detached?",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "is object detached?",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, get_joint_positions.",
+      "Successful tool pattern for this goal: get_end_effector_pose, get_joint_positions."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "open_gripper",
+      "get_joint_positions",
+      "get_end_effector_pose"
+    ],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "tool_error",
+    "goal": "open gripper",
+    "intent": {
+      "action": "open",
+      "direction": null,
+      "distance": null,
+      "goal": "open gripper",
+      "target": "gripper"
+    },
+    "recommended_next_instruction": "Call open_gripper, then call get_joint_positions and verify the gripper value matches the requested open/close state.",
+    "required_tools": [
+      "open_gripper",
+      "set_gripper_opening"
+    ],
+    "reviewer_feedback": [
+      "A robot skill failed: [open_gripper] ERROR: RuntimeError: 'Box' is not currently attached to a host.. Adjust parameters and retry.",
+      "A robot skill failed: [open_gripper] ERROR: RuntimeError: 'Box' is not currently attached to a host.. Adjust parameters and retry.",
+      "Resolve tool error before retrying: [open_gripper] ERROR: RuntimeError: 'Box' is not currently attached to a host.",
+      "Call open_gripper, then call get_joint_positions and verify the gripper value matches the requested open/close state."
+    ],
+    "score": 2
+  },
+  {
+    "actual_tools": [
+      "move_to_zero",
+      "get_joint_positions",
+      "get_end_effector_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move to home",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "move to home",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): move_to_zero, get_joint_positions, get_end_effector_pose.",
+      "Successful tool pattern for this goal: move_to_zero, get_joint_positions, get_end_effector_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "no_tools_called",
+    "goal": "move to box",
+    "intent": {
+      "action": "move",
+      "direction": null,
+      "distance": null,
+      "goal": "move to box",
+      "target": null
+    },
+    "recommended_next_instruction": "Call move_translate, then call get_end_effector_pose or get_joint_positions to verify the requested motion completed.",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill.",
+      "Goal requested one of ['move_translate', 'move_to_pose', 'move_arm_joints', 'move_to_saved_pose'], but actual tools were ['(none)'].",
+      "Only non-action tools ran (['none']); the requested robot action was not executed.",
+      "Do not approve action goals when only observation tools ran.",
+      "Call move_translate, then call get_end_effector_pose or get_joint_positions to verify the requested motion completed."
+    ],
+    "score": 0
+  },
+  {
+    "actual_tools": [
+      "move_translate",
+      "solve_ik",
+      "move_to_pose"
+    ],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "tool_error",
+    "goal": "move 10cm upwards",
+    "intent": {
+      "action": "move",
+      "direction": null,
+      "distance": "10cm",
+      "goal": "move 10cm upwards",
+      "target": null
+    },
+    "recommended_next_instruction": "Call move_translate, then call get_end_effector_pose or get_joint_positions to verify the requested motion completed.",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "A robot skill failed: [solve_ik] ERROR: NotImplementedError: solve_ik is not available on the RoboViewer backend; use move_to_pose or move_translate and let RoboViewer plan the motion.. Adjust parameters and retry.",
+      "Resolve tool error before retrying: [solve_ik] ERROR: NotImplementedError: solve_ik is not available on the RoboViewer backend; use move_to_pose or move_translate and let RoboViewer plan the motion.",
+      "Call move_translate, then call get_end_effector_pose or get_joint_positions to verify the requested motion completed."
+    ],
+    "score": 6
+  },
+  {
+    "actual_tools": [
+      "move_to_zero"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move to home",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "move to home",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): move_to_zero.",
+      "Successful tool pattern for this goal: move_to_zero."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "save_current_pose",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go 10 cm up",
+    "intent": {
+      "action": "go",
+      "direction": "up",
+      "distance": "10cm",
+      "goal": "go 10 cm up",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, save_current_pose, move_translate.",
+      "Successful tool pattern for this goal: get_end_effector_pose, save_current_pose, move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "close_gripper",
+      "move_translate",
+      "move_to_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "attach object to gripper and then move 20 cm upwards",
+    "intent": {
+      "action": "move",
+      "direction": null,
+      "distance": "20cm",
+      "goal": "attach object to gripper and then move 20 cm upwards",
+      "target": "gripper"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified logical gripper state: gripper=0.00 after tool(s): close_gripper, move_translate, move_to_pose.",
+      "For move gripper goals, use close_gripper, move_translate, move_to_pose and verify the gripper state afterwards."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "move_to_zero"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move to home pose",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "move to home pose",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): move_to_zero.",
+      "Successful tool pattern for this goal: move_to_zero."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "list_saved_poses",
+      "open_gripper",
+      "close_gripper",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "detach object and go 10 cm in right",
+    "intent": {
+      "action": "go",
+      "direction": "right",
+      "distance": "10cm",
+      "goal": "detach object and go 10 cm in right",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_joint_positions, get_end_effector_pose, list_saved_poses, open_gripper, close_gripper, move_translate.",
+      "Successful tool pattern for this goal: get_joint_positions, get_end_effector_pose, list_saved_poses, open_gripper, close_gripper, move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "move_translate",
+      "move_to_zero",
+      "get_joint_positions",
+      "get_end_effector_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move 10 cm to right",
+    "intent": {
+      "action": "move",
+      "direction": "right",
+      "distance": "10cm",
+      "goal": "move 10 cm to right",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): move_translate, move_to_zero, get_joint_positions, get_end_effector_pose.",
+      "Successful tool pattern for this goal: move_translate, move_to_zero, get_joint_positions, get_end_effector_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "save_current_pose",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go 19cm left",
+    "intent": {
+      "action": "go",
+      "direction": "left",
+      "distance": "19cm",
+      "goal": "go 19cm left",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, save_current_pose, move_translate.",
+      "Successful tool pattern for this goal: get_end_effector_pose, save_current_pose, move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "get_joint_positions",
+      "save_current_pose",
+      "move_to_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move such that robo stands straight up",
+    "intent": {
+      "action": "move",
+      "direction": "up",
+      "distance": null,
+      "goal": "move such that robo stands straight up",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, get_joint_positions, save_current_pose, move_to_pose.",
+      "Successful tool pattern for this goal: get_end_effector_pose, get_joint_positions, save_current_pose, move_to_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "no, move in opposite direction",
+    "intent": {
+      "action": "move",
+      "direction": null,
+      "distance": null,
+      "goal": "no, move in opposite direction",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): move_translate.",
+      "Successful tool pattern for this goal: move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "list_saved_poses",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "there was no movement. you should move to the opposite direction",
+    "intent": {
+      "action": "move",
+      "direction": null,
+      "distance": null,
+      "goal": "there was no movement. you should move to the opposite direction",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_joint_positions, get_end_effector_pose, list_saved_poses, move_translate.",
+      "Successful tool pattern for this goal: get_joint_positions, get_end_effector_pose, list_saved_poses, move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "move_translate",
+      "get_joint_positions",
+      "get_end_effector_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "the movement you made is backward movement. move upwards",
+    "intent": {
+      "action": "move",
+      "direction": null,
+      "distance": null,
+      "goal": "the movement you made is backward movement. move upwards",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): move_translate, get_joint_positions, get_end_effector_pose.",
+      "Successful tool pattern for this goal: move_translate, get_joint_positions, get_end_effector_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "get_joint_positions",
+      "list_saved_poses",
+      "save_current_pose",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go more upwards",
+    "intent": {
+      "action": "go",
+      "direction": null,
+      "distance": null,
+      "goal": "go more upwards",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, get_joint_positions, list_saved_poses, save_current_pose, move_translate.",
+      "Successful tool pattern for this goal: get_end_effector_pose, get_joint_positions, list_saved_poses, save_current_pose, move_translate."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "get_joint_positions",
+      "move_translate",
+      "move_to_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move more up",
+    "intent": {
+      "action": "move",
+      "direction": "up",
+      "distance": null,
+      "goal": "move more up",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, get_joint_positions, move_translate, move_to_pose.",
+      "Successful tool pattern for this goal: get_end_effector_pose, get_joint_positions, move_translate, move_to_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_end_effector_pose",
+      "get_joint_positions",
+      "list_saved_poses",
+      "save_current_pose",
+      "move_translate",
+      "move_arm_joints"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go up and stand straight",
+    "intent": {
+      "action": "go",
+      "direction": "up",
+      "distance": null,
+      "goal": "go up and stand straight",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_end_effector_pose, get_joint_positions, list_saved_poses, save_current_pose, move_translate, move_arm_joints.",
+      "Successful tool pattern for this goal: get_end_effector_pose, get_joint_positions, list_saved_poses, save_current_pose, move_translate, move_arm_joints."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "close_gripper",
+      "open_gripper",
+      "set_gripper_opening",
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "move_translate",
+      "move_to_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "connect the object to gripper and then make robot stand straight in another direction",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "connect the object to gripper and then make robot stand straight in another direction",
+      "target": "gripper"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "Verified logical gripper state: gripper=100.00 after tool(s): close_gripper, open_gripper, set_gripper_opening, get_joint_positions, get_end_effector_pose, move_translate, move_to_pose.",
+      "For None gripper goals, use close_gripper, open_gripper, set_gripper_opening, get_joint_positions, get_end_effector_pose, move_translate, move_to_pose and verify the gripper state afterwards."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "move_to_zero",
+      "get_joint_positions",
+      "get_end_effector_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go to home",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "go to home",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): move_to_zero, get_joint_positions, get_end_effector_pose.",
+      "Successful tool pattern for this goal: move_to_zero, get_joint_positions, get_end_effector_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "close_gripper",
+      "move_translate"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "close gripper and then move upwards",
+    "intent": {
+      "action": "close",
+      "direction": null,
+      "distance": null,
+      "goal": "close gripper and then move upwards",
+      "target": "gripper"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "close_gripper",
+      "set_gripper_opening"
+    ],
+    "reviewer_feedback": [
+      "Verified logical gripper state: gripper=0.00 after tool(s): close_gripper, move_translate.",
+      "For close gripper goals, use close_gripper, move_translate and verify the gripper state afterwards."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "move_to_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "go more up and stand straight in the z direction",
+    "intent": {
+      "action": "go",
+      "direction": "up",
+      "distance": null,
+      "goal": "go more up and stand straight in the z direction",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): get_joint_positions, get_end_effector_pose, move_to_pose.",
+      "Successful tool pattern for this goal: get_joint_positions, get_end_effector_pose, move_to_pose."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "move_translate",
+      "get_joint_positions",
+      "get_end_effector_pose",
+      "open_gripper"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "face gripper downwards",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "face gripper downwards",
+      "target": "gripper"
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [],
+    "reviewer_feedback": [
+      "Verified logical gripper state: gripper=100.00 after tool(s): move_translate, get_joint_positions, get_end_effector_pose, open_gripper.",
+      "For None gripper goals, use move_translate, get_joint_positions, get_end_effector_pose, open_gripper and verify the gripper state afterwards."
+    ],
+    "score": 10
+  },
+  {
+    "actual_tools": [
+      "list_saved_poses"
+    ],
+    "approved": false,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": "missing_required_tool",
+    "goal": "go home",
+    "intent": {
+      "action": "home",
+      "direction": null,
+      "distance": null,
+      "goal": "go home",
+      "target": "arm"
+    },
+    "recommended_next_instruction": "Call move_to_zero, then call get_end_effector_pose or get_joint_positions to verify the requested motion completed.",
+    "required_tools": [
+      "move_to_zero",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Goal requested one of ['move_to_zero', 'move_to_saved_pose'], but actual tools were ['list_saved_poses'].",
+      "Only non-action tools ran (['list_saved_poses']); the requested robot action was not executed.",
+      "Do not approve action goals when only observation tools ran.",
+      "Call move_to_zero, then call get_end_effector_pose or get_joint_positions to verify the requested motion completed."
+    ],
+    "score": 0
+  },
+  {
+    "actual_tools": [
+      "move_to_zero",
+      "move_translate",
+      "get_joint_positions",
+      "get_end_effector_pose"
+    ],
+    "approved": true,
+    "draft_artifact_type": "robot_execution",
+    "failure_type": null,
+    "goal": "move to homw",
+    "intent": {
+      "action": "move",
+      "direction": null,
+      "distance": null,
+      "goal": "move to homw",
+      "target": null
+    },
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "move_translate",
+      "move_to_pose",
+      "move_arm_joints",
+      "move_to_saved_pose"
+    ],
+    "reviewer_feedback": [
+      "Verified requested goal with tool(s): move_to_zero, move_translate, get_joint_positions, get_end_effector_pose.",
+      "Successful tool pattern for this goal: move_to_zero, move_translate, get_joint_positions, get_end_effector_pose."
+    ],
+    "score": 10
   }
 ]

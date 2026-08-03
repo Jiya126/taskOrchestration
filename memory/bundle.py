@@ -26,6 +26,7 @@ class MemoryBundle:
     context: dict[str, Any]
     response: dict[str, Any]
     results: dict[str, Any]
+    lesson: dict[str, Any] = field(default_factory=dict)
     human_feedback: dict[str, Any] | None = None
     provenance: dict[str, Any] = field(default_factory=dict)
     description: str = ""
@@ -47,6 +48,7 @@ class MemoryBundle:
             "context": self.context,
             "response": self.response,
             "results": self.results,
+            "lesson": dict(self.lesson),
             "human_feedback": self.human_feedback,
             "provenance": self.provenance,
         }
@@ -64,6 +66,7 @@ class MemoryBundle:
             context=dict(data.get("context", {})),
             response=dict(data.get("response", {})),
             results=dict(data.get("results", {})),
+            lesson=dict(data.get("lesson", {})),
             human_feedback=data.get("human_feedback"),
             provenance=dict(data.get("provenance", {})),
         )
@@ -80,4 +83,5 @@ class MemoryBundle:
             "tenant_id": self.tenant_id,
             "approved": bool(verdict.get("approved", False)),
             "human_rating": human.get("rating"),
+            "lesson_type": self.lesson.get("failure_type") or self.lesson.get("outcome"),
         }

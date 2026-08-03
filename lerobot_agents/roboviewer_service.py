@@ -58,6 +58,10 @@ class RoboViewerService:
         return False
 
     @property
+    def supports_solve_ik(self) -> bool:
+        return False
+
+    @property
     def arm_joint_names(self) -> tuple[str, ...]:
         return tuple(self.config.roboviewer_joint_names)
 
@@ -275,7 +279,11 @@ class RoboViewerService:
     def _set_gripper_locked(self, opening: float) -> dict[str, float]:
         opening = max(0.0, min(100.0, float(opening)))
         grasp = opening < 50.0
-        self._apply_gripper(grasp=grasp)
+        # RoboViewer object attachment is optional. When no scene object is
+        # configured, keep a logical gripper state so open/close commands still
+        # behave like normal robot skills.
+        if self.config.roboviewer_gripper_object_name.strip():
+            self._apply_gripper(grasp=grasp)
         self._gripper_opening = 0.0 if grasp else 100.0
         return self._read_joints_deg(include_gripper=True)
 

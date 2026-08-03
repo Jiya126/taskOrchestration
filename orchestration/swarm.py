@@ -127,7 +127,18 @@ class SwarmOrchestrator:
             orchestration_span.span_id,
         )
 
-        recalled_feedback = self.memory.recall(brief["goal"])
+        if hasattr(self.memory, "recall_instruction_lines"):
+            memory_context = self.memory.recall_context(brief["goal"])
+            recalled_feedback = memory_context.to_instruction_lines()
+            injected_memory_ids = [
+                str(item.metadata.get("bundle_id") or item.metadata.get("record_id") or "")
+                for item in memory_context.ranked()
+                if item.metadata.get("bundle_id") or item.metadata.get("record_id")
+            ]
+        else:
+            memory_context = None
+            recalled_feedback = self.memory.recall(brief["goal"])
+            injected_memory_ids = []
 
         self.event_bus.log(
             "MemoryAgent",
@@ -202,6 +213,7 @@ class SwarmOrchestrator:
             run_context = RunContext(
                 goal=brief["goal"],
                 normalized_brief=brief.get("success_criteria", ""),
+                injected_memory_ids=injected_memory_ids,
                 trace_id=self.trace_recorder.trace_id,
                 structured_run_id=self.structured_logger.run_id,
                 tenant_id=self.tenant_context.tenant.tenant_id,
@@ -283,7 +295,11 @@ class SwarmOrchestrator:
                 return draft, review, attempt
 
             attempt = retry_decision.next_attempt
-            recalled_feedback.extend(review.get("feedback", []))
+            recommended = str(review.get("recommended_next_instruction", "")).strip()
+            if recommended:
+                recalled_feedback.append(f"Retry correction: {recommended}")
+            else:
+                recalled_feedback.extend(review.get("feedback", []))
 
     def _build_result(
         self,

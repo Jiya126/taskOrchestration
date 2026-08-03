@@ -41,6 +41,9 @@ class RobotPlannerAgent:
             nodes.append(TaskNode(f"task-{next_id}", title, description))
             next_id += 1
 
+        #################################
+        # TBA IN KNOWLEDGE GRAPHS SECTION
+        #################################
         if "machine tending" in normalized:
             add("Read machine and robot state", "Confirm machine is stopped/safe and read the current arm state.")
             add("Move to pickup approach", "Move to the configured pickup approach pose.")

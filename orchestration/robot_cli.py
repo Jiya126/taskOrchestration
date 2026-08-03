@@ -39,6 +39,42 @@ def _recalled_feedback(result: dict) -> list[str]:
     return []
 
 
+def _print_final_response(response: object) -> None:
+    print("\nFINAL RESPONSE: ")
+    print(str(response or "(none)"))
+
+
+def _execution_final_response(
+    draft: dict,
+    results: list[dict],
+    review: dict | None = None,
+) -> str:
+    if review is not None:
+        feedback = [str(item) for item in review.get("feedback", []) if str(item).strip()]
+        if not review.get("approved", False):
+            detail = " ".join(feedback) if feedback else "The verifier rejected the run."
+            return f"I did not complete the requested robot goal. {detail}"
+        if feedback:
+            return feedback[0]
+
+    sections = draft.get("sections", []) or []
+    summary = next(
+        (s.get("content") for s in sections if s.get("title") == "Final Summary"),
+        None,
+    )
+    if summary:
+        return str(summary)
+    if results:
+        return "\n".join(f"{item['name']}: {item['content']}" for item in results)
+    transcript = draft.get("transcript", []) or []
+    if transcript:
+        return "\n".join(
+            f"[{item.get('node', '?')}] {item.get('content', '')}"
+            for item in transcript[-3:]
+        )
+    return "(no agent summary)"
+
+
 def _print_preview(result: dict) -> None:
     draft = result["draft"]
     review = result["review"]
@@ -97,7 +133,7 @@ def _print_preview(result: dict) -> None:
 
     print(f"\n[Pipeline] attempts={result.get('attempts')} executed={draft.get('executed')}")
     print("  flow: Commander -> Memory -> RobotPlanner -> PlanPreview -> PlanReviewer -> Memory")
-    print()
+    _print_final_response(final_output)
 
 
 def _print_execution(result: dict) -> None:
@@ -161,28 +197,19 @@ def _print_execution(result: dict) -> None:
     print("\n" + "-" * 60)
     print("[Final agent output]")
     print("-" * 60)
-    sections = draft.get("sections", []) or []
-    summary = next(
-        (s.get("content") for s in sections if s.get("title") == "Final Summary"),
-        None,
-    )
-    if summary:
-        for line in str(summary).splitlines():
+    final_response = _execution_final_response(draft, results, review)
+    if final_response != "(no agent summary)":
+        for line in str(final_response).splitlines():
             print(f"  {line}")
     elif results:
         for item in results:
             print(f"  {item['name']}: {item['content']}")
     else:
-        transcript = draft.get("transcript", []) or []
-        if transcript:
-            for item in transcript[-3:]:
-                print(f"  [{item.get('node', '?')}] {item.get('content', '')}")
-        else:
-            print("  (no agent summary)")
+        print("  (no agent summary)")
 
     print(f"\n[Pipeline] attempts={result.get('attempts')}")
     print("  flow: Commander -> Memory -> RobotPlanner -> RobotExecutor -> Verifier -> Memory")
-    print()
+    _print_final_response(final_response)
 
 
 def _build_agent_config(args: argparse.Namespace):

@@ -109,6 +109,79 @@ class MemoryContextPack:
                 break
         return feedback
 
+    def grouped(self, limit_per_group: int = 3) -> dict[str, list[RetrievedMemory]]:
+        """Group ranked memories into instruction-friendly buckets."""
+        groups: dict[str, list[RetrievedMemory]] = {
+            "do": [],
+            "avoid": [],
+            "backend_facts": [],
+            "verification": [],
+            "human": [],
+        }
+        for item in self.ranked():
+            category = str(item.metadata.get("category", "do"))
+            if category not in groups:
+                category = "do"
+            if len(groups[category]) < limit_per_group:
+                groups[category].append(item)
+        return {key: value for key, value in groups.items() if value}
+
+    def to_instruction_lines(self, limit_per_group: int = 3) -> list[str]:
+        """Return grouped memory as concise instruction lines."""
+        headings = {
+            "do": "Do",
+            "avoid": "Avoid",
+            "backend_facts": "Backend fact",
+            "verification": "Verify",
+            "human": "Human note",
+        }
+        lines: list[str] = []
+        for category, items in self.grouped(limit_per_group).items():
+            heading = headings.get(category, "Memory")
+            for item in items:
+                if self._conflicts_with_query(item):
+                    continue
+                if item.is_generic_success:
+                    continue
+                lines.append(f"{heading}: {item.text}")
+        return lines
+
+    def _conflicts_with_query(self, item: RetrievedMemory) -> bool:
+        """Skip stale procedural memories for a different action."""
+        text = item.text.lower()
+        if self.query.action == "move":
+            gripper_terms = {
+                "open_gripper",
+                "close_gripper",
+                "set_gripper_opening",
+                "open gripper",
+                "close gripper",
+            }
+            motion_terms = {
+                "move_translate",
+                "move_to_pose",
+                "move_arm_joints",
+                "move_to_saved_pose",
+            }
+            if any(term in text for term in gripper_terms) and not any(
+                term in text for term in motion_terms
+            ):
+                return True
+        intent = item.metadata.get("intent")
+        if not isinstance(intent, dict):
+            return False
+        memory_action = intent.get("action")
+        if not self.query.action or not memory_action:
+            return False
+        if memory_action == self.query.action:
+            return False
+        # Backend facts can still be useful only when they are not action-specific.
+        if item.metadata.get("category") == "backend_facts" and not any(
+            word in text for word in ("open", "close", "move", "tool", "gripper")
+        ):
+            return False
+        return True
+
 
 class SemanticMemoryStore(Protocol):
     """Optional semantic retrieval backend."""
@@ -182,9 +255,30 @@ class MemoryRetrievalRouter:
                             source="legacy",
                             score=score,
                             reason=f"matched legacy goal: {goal}",
-                            metadata={"goal": goal, "approved": entry.get("approved")},
+                            metadata={
+                                "goal": goal,
+                                "approved": entry.get("approved"),
+                                "category": _category_for_entry(entry),
+                                "intent": dict(entry.get("intent", {}) or {}),
+                            },
                         )
                     )
+            recommended = str(entry.get("recommended_next_instruction", "")).strip()
+            if recommended:
+                items.append(
+                    RetrievedMemory(
+                        text=recommended,
+                        source="legacy",
+                        score=base_score + _score_text(query, recommended) + 4,
+                        reason=f"matched legacy retry instruction: {goal}",
+                        metadata={
+                            "goal": goal,
+                            "approved": entry.get("approved"),
+                            "category": "do",
+                            "intent": dict(entry.get("intent", {}) or {}),
+                        },
+                    )
+                )
         return items
 
     def _retrieve_bundles(self, query: MemoryQuery) -> list[RetrievedMemory]:
@@ -221,6 +315,7 @@ def _items_from_bundle(
     feedback = [str(item) for item in verdict.get("feedback", [])]
     tool_errors = [str(item) for item in (bundle.results.get("tool_errors", []) or [])]
     human_note = (bundle.human_feedback or {}).get("note")
+    lesson = bundle.lesson if isinstance(getattr(bundle, "lesson", None), dict) else {}
     base_text = " ".join(
         [
             str(bundle.description),
@@ -228,6 +323,8 @@ def _items_from_bundle(
             str(bundle.context.get("goal", "")),
             " ".join(feedback),
             " ".join(tool_errors),
+            str(lesson.get("lesson", "")),
+            str(lesson.get("recommended_next_instruction", "")),
             str(human_note or ""),
         ]
     )
@@ -244,26 +341,104 @@ def _items_from_bundle(
         if _is_generic_success(text):
             score -= 20
         if score > 0:
-            items.append(_bundle_item(text, bundle, score, "verifier feedback"))
+            items.append(
+                _bundle_item(
+                    text,
+                    bundle,
+                    score,
+                    "verifier feedback",
+                    _category_for_lesson(lesson, verdict),
+                    lesson,
+                )
+            )
+
+    lesson_text = str(lesson.get("lesson", "")).strip()
+    if lesson_text and not _is_generic_success(lesson_text):
+        items.append(
+            _bundle_item(
+                lesson_text,
+                bundle,
+                base_score + _score_text(query, lesson_text) + 5,
+                "structured lesson",
+                _category_for_lesson(lesson, verdict),
+                lesson,
+            )
+        )
+
+    recommended = str(lesson.get("recommended_next_instruction", "")).strip()
+    if recommended:
+        items.append(
+            _bundle_item(
+                recommended,
+                bundle,
+                base_score + _score_text(query, recommended) + 4,
+                "recommended next instruction",
+                "do",
+                lesson,
+            )
+        )
+
+    observations = lesson.get("observations", {}) if isinstance(lesson.get("observations"), dict) else {}
+    if observations.get("gripper_mode") == "logical":
+        items.append(
+            _bundle_item(
+                "RoboViewer gripper close/open may be logical-only unless a visual gripper command or object attachment is configured.",
+                bundle,
+                base_score + 4,
+                "backend fact",
+                "backend_facts",
+                lesson,
+            )
+        )
 
     for error in tool_errors:
         score = base_score + _score_text(query, error) + 6
-        items.append(_bundle_item(f"Past tool error: {error}", bundle, score, "similar tool error"))
+        items.append(
+            _bundle_item(
+                f"Past tool error: {error}",
+                bundle,
+                score,
+                "similar tool error",
+                "avoid",
+                lesson,
+            )
+        )
 
     if human_note:
         score = base_score + _score_text(query, str(human_note)) + 3
-        items.append(_bundle_item(f"Human note: {human_note}", bundle, score, "human feedback"))
+        items.append(
+            _bundle_item(
+                f"Human note: {human_note}",
+                bundle,
+                score,
+                "human feedback",
+                "human",
+                lesson,
+            )
+        )
 
     return items
 
 
-def _bundle_item(text: str, bundle: Any, score: float, reason: str) -> RetrievedMemory:
+def _bundle_item(
+    text: str,
+    bundle: Any,
+    score: float,
+    reason: str,
+    category: str,
+    lesson: dict[str, Any],
+) -> RetrievedMemory:
     return RetrievedMemory(
         text=text,
         source="bundle",
         score=score,
         reason=reason,
-        metadata={"bundle_id": bundle.bundle_id, "tags": list(bundle.tags)},
+        metadata={
+            "bundle_id": bundle.bundle_id,
+            "tags": list(bundle.tags),
+            "category": category,
+            "intent": dict(lesson.get("intent", {}) or {}),
+        },
     )
 
 
@@ -336,6 +511,25 @@ def _is_stale_joint_lesson(text: str, known_joint_names: set[str]) -> bool:
     named = {part.strip(" '\"").lower() for part in match.group(1).split(",")}
     named.discard("")
     return bool(named) and not (named & known_joint_names)
+
+
+def _category_for_entry(entry: dict[str, Any]) -> str:
+    if entry.get("failure_type"):
+        return "avoid"
+    if entry.get("recommended_next_instruction"):
+        return "do"
+    return "do" if entry.get("approved") else "avoid"
+
+
+def _category_for_lesson(lesson: dict[str, Any], verdict: dict[str, Any]) -> str:
+    failure_type = lesson.get("failure_type") or verdict.get("failure_type")
+    if failure_type in {"missing_required_tool", "observation_only", "state_mismatch"}:
+        return "avoid"
+    if failure_type:
+        return "avoid"
+    if lesson.get("outcome") == "logical-only":
+        return "backend_facts"
+    return "do" if verdict.get("approved") else "avoid"
 
 
 def _is_generic_success(text: str) -> bool:
