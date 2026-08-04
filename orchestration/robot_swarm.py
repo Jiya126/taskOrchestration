@@ -58,6 +58,7 @@ class RobotSwarmOrchestrator(SwarmOrchestrator):
             system = create_robot_agent_system(config)
 
         self.robot_system = system
+        active_config = self.robot_config or getattr(system, "config", None)
         self.planner = RobotPlannerAgent()
         self.builder = RobotExecutorAgent(system=system)
         self.reviewer = RobotStateVerifierAgent()
@@ -74,6 +75,7 @@ class RobotSwarmOrchestrator(SwarmOrchestrator):
                 legacy_store=self.memory_backend,
                 bundle_store=self.collector.bundle_store,
                 known_joint_names=self._known_joint_names(),
+                backend=getattr(getattr(active_config, "robot", None), "backend", None),
             )
             self.post_task_hook = self.collector.collect
 

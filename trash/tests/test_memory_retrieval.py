@@ -56,6 +56,44 @@ def test_graph_retrieval_adds_robot_procedure_context() -> None:
     assert any("current end-effector pose" in item for item in recalled)
 
 
+def test_graph_retrieval_filters_backend_specific_ik_guidance() -> None:
+    roboviewer_lines = MemoryRetrievalRouter(
+        legacy_store=None,
+        backend="roboviewer",
+    ).retrieve("solve ik for cartesian pose").to_instruction_lines()
+    lerobot_lines = MemoryRetrievalRouter(
+        legacy_store=None,
+        backend="lerobot",
+    ).retrieve("solve ik for cartesian pose").to_instruction_lines()
+
+    assert any("RoboViewer does not expose solve_ik" in line for line in roboviewer_lines)
+    assert not any("solve_ik can be used to check reachability" in line for line in roboviewer_lines)
+    assert any("solve_ik can be used to check reachability" in line for line in lerobot_lines)
+    assert not any("RoboViewer does not expose solve_ik" in line for line in lerobot_lines)
+
+
+def test_graph_retrieval_uses_current_cartesian_skill_names() -> None:
+    lines = MemoryRetrievalRouter(
+        legacy_store=None,
+        backend="roboviewer",
+    ).retrieve("cartesian move up").to_instruction_lines()
+
+    assert any("move_translate" in line for line in lines)
+    assert any("move_to_pose" in line for line in lines)
+    assert not any("move_cartesian" in line for line in lines)
+
+
+def test_graph_retrieval_surfaces_roboviewer_frame_defaults() -> None:
+    lines = MemoryRetrievalRouter(
+        legacy_store=None,
+        backend="roboviewer",
+    ).retrieve("move 10 cm up in RoboViewer").to_instruction_lines()
+
+    assert any("10 cm = 0.10 m" in line for line in lines)
+    assert any("dz > 0" in line for line in lines)
+    assert any("should not manually negate y" in line for line in lines)
+
+
 def test_bundle_failure_retrieval_surfaces_errors_and_human_notes(tmp_path) -> None:
     bundle_store = BundleStore(tmp_path / "bundles")
     bundle_store.write(

@@ -2,68 +2,150 @@
   "records": [
     {
       "facts": [
-        "For open gripper requests, call open_gripper directly and avoid unrelated arm motion skills.",
-        "After open_gripper, verify the gripper state when a state tool is available."
+        "For open gripper requests, call the active backend's open gripper tool directly and avoid unrelated arm motion skills.",
+        "After opening the gripper, verify the gripper state when a state tool is available."
       ],
       "id": "capability.open_gripper",
       "kind": "capability",
       "metadata": {
-        "skill": "open_gripper"
+        "category": "do"
+      },
+      "tool_options": {
+        "lerobot": ["open_gripper"],
+        "roboviewer": ["open_gripper"]
       },
       "triggers": ["open gripper", "gripper open", "robot hand open"]
     },
     {
       "facts": [
-        "For close gripper requests, call close_gripper directly and avoid unrelated arm motion skills.",
-        "After close_gripper, verify the gripper state when a state tool is available."
+        "For close gripper requests, call the active backend's close gripper tool directly and avoid unrelated arm motion skills.",
+        "After closing the gripper, verify the gripper state when a state tool is available."
       ],
       "id": "capability.close_gripper",
       "kind": "capability",
       "metadata": {
-        "skill": "close_gripper"
+        "category": "do"
+      },
+      "tool_options": {
+        "lerobot": ["close_gripper"],
+        "roboviewer": ["close_gripper"]
       },
       "triggers": ["close gripper", "gripper close", "robot hand close"]
     },
     {
       "facts": [
-        "For vertical up movement, read the current end-effector pose first, increase only the z-axis target, then execute a Cartesian move.",
+        "For vertical up movement, read the current end-effector pose first, increase only the z-axis target, then execute the active backend's Cartesian movement tool.",
         "When moving up from the current pose, keep x, y, roll, pitch, and yaw unchanged unless the user asks otherwise.",
-        "After a Cartesian move, verify the final end-effector pose."
+        "After Cartesian movement, verify the final end-effector pose."
       ],
       "id": "procedure.move_up",
       "kind": "procedure",
       "metadata": {
         "axis": "z",
+        "category": "do",
         "direction": "positive"
+      },
+      "tool_options": {
+        "lerobot": ["get_end_effector_pose", "move_translate", "get_end_effector_pose"],
+        "roboviewer": ["get_end_effector_pose", "move_translate", "get_end_effector_pose"]
       },
       "triggers": ["move up", "robot up", "raise arm", "lift end effector", "increase z", "positive z axis"]
     },
     {
       "facts": [
-        "For vertical down movement, read the current end-effector pose first, decrease only the z-axis target, then execute a Cartesian move.",
+        "For vertical down movement, read the current end-effector pose first, decrease only the z-axis target, then execute the active backend's Cartesian movement tool.",
         "When moving down from the current pose, keep x, y, roll, pitch, and yaw unchanged unless the user asks otherwise.",
-        "After a Cartesian move, verify the final end-effector pose."
+        "After Cartesian movement, verify the final end-effector pose."
       ],
       "id": "procedure.move_down",
       "kind": "procedure",
       "metadata": {
         "axis": "z",
+        "category": "do",
         "direction": "negative"
+      },
+      "tool_options": {
+        "lerobot": ["get_end_effector_pose", "move_translate", "get_end_effector_pose"],
+        "roboviewer": ["get_end_effector_pose", "move_translate", "get_end_effector_pose"]
       },
       "triggers": ["move down", "robot down", "lower arm", "decrease z", "negative z axis"]
     },
     {
       "facts": [
-        "move_cartesian requires the current end-effector pose before creating a relative target.",
-        "move_cartesian should be followed by get_end_effector_pose to verify the outcome.",
-        "Clamp relative Cartesian targets to the configured robot safety limits before execution."
+        "Use the active backend's relative Cartesian tool for relative requests such as move up, down, left, right, forward, or back.",
+        "Use the active backend's absolute Cartesian pose tool for explicit pose targets.",
+        "Relative or absolute Cartesian movement should be followed by get_end_effector_pose to verify the outcome."
       ],
-      "id": "skill.move_cartesian",
+      "facts_by_backend": {
+        "lerobot": [
+          "On the LeRobot backend, solve_ik can be used to check reachability before committing to a Cartesian pose."
+        ],
+        "roboviewer": [
+          "RoboViewer does not expose solve_ik as an agent skill; use move_translate for relative motion or move_to_pose for absolute Cartesian targets.",
+          "For RoboViewer Cartesian motion, let RoboViewer plan the movement and verify afterward with get_end_effector_pose."
+        ]
+      },
+      "id": "skill.cartesian_motion",
       "kind": "precondition",
       "metadata": {
-        "skill": "move_cartesian"
+        "category": "do"
       },
-      "triggers": ["cartesian move", "end effector pose", "move pose", "relative target", "x y z"]
+      "tool_options": {
+        "lerobot": ["solve_ik", "move_translate", "move_to_pose", "get_end_effector_pose"],
+        "roboviewer": ["move_translate", "move_to_pose", "get_end_effector_pose"]
+      },
+      "triggers": ["cartesian move", "end effector pose", "move pose", "relative target", "x y z", "solve ik", "inverse kinematics", "ik", "cartesian pose", "reachability"]
+    },
+    {
+      "facts_by_backend": {
+        "roboviewer": [
+          "RoboViewer agent-frame Cartesian values are metres for x/y/z and radians for rx/ry/rz; convert centimetres before calling tools, for example 10 cm = 0.10 m.",
+          "For RoboViewer move_translate, dx/dy/dz are relative offsets from the current end-effector pose; use dz > 0 to move up, dz < 0 to move down, and for vertical-only moves keep dx=0 and dy=0.",
+          "RoboViewer's wrapper mirrors the Y axis internally before gRPC calls, so the agent should use the pose values it reads and should not manually negate y, rx, or rz; for absolute moves, read get_end_effector_pose, edit only the requested world/base-frame component, call move_to_pose, then verify."
+        ]
+      },
+      "id": "backend.roboviewer.frame_defaults",
+      "kind": "backend",
+      "metadata": {
+        "category": "backend_facts",
+        "frame": "roboviewer_agent_frame"
+      },
+      "tool_options": {
+        "roboviewer": ["get_end_effector_pose", "move_translate", "move_to_pose"]
+      },
+      "triggers": [
+        "move",
+        "move up",
+        "move down",
+        "move left",
+        "move right",
+        "move forward",
+        "move back",
+        "world axis",
+        "base frame",
+        "coordinate frame",
+        "cartesian",
+        "x axis",
+        "y axis",
+        "z axis"
+      ]
+    },
+    {
+      "facts_by_backend": {
+        "roboviewer": [
+          "In RoboViewer, open_gripper and close_gripper update logical gripper state even when no scene object is configured for visual attachment.",
+          "Visual object attach/detach in RoboViewer requires ROBOVIEWER_GRIPPER_OBJECT_NAME; without it, verify gripper state through get_joint_positions."
+        ]
+      },
+      "id": "backend.gripper_attachment",
+      "kind": "backend",
+      "metadata": {
+        "category": "backend_facts"
+      },
+      "tool_options": {
+        "roboviewer": ["open_gripper", "close_gripper", "get_joint_positions"]
+      },
+      "triggers": ["open gripper", "close gripper", "gripper object", "attach object", "detach object", "roboviewer gripper"]
     },
     {
       "facts": [
@@ -74,7 +156,12 @@
       "id": "capability.shoulder_joint",
       "kind": "capability",
       "metadata": {
+        "category": "do",
         "part": "shoulder"
+      },
+      "tool_options": {
+        "lerobot": ["get_joint_positions", "move_arm_joints", "get_joint_positions"],
+        "roboviewer": ["get_joint_positions", "move_arm_joints", "get_joint_positions"]
       },
       "triggers": ["shoulder", "shoulder joint", "clockwise shoulder", "anticlockwise shoulder", "counterclockwise shoulder"]
     },
@@ -86,18 +173,26 @@
       "id": "capability.wrist_joint",
       "kind": "capability",
       "metadata": {
+        "category": "do",
         "part": "wrist"
+      },
+      "tool_options": {
+        "lerobot": ["get_joint_positions", "move_arm_joints", "get_joint_positions"],
+        "roboviewer": ["get_joint_positions", "move_arm_joints", "get_joint_positions"]
       },
       "triggers": ["wrist", "wrist joint", "move wrist", "rotate wrist"]
     },
     {
-      "facts": [
-        "If Present_Position sync read fails or no status packet is returned, stop motion retries and check robot power, serial port, cable connection, and motor IDs first.",
-        "Connection failures should be recovered before issuing more movement or gripper commands."
-      ],
+      "facts_by_backend": {
+        "lerobot": [
+          "If Present_Position sync read fails or no status packet is returned, stop motion retries and check robot power, serial port, cable connection, and motor IDs first.",
+          "Connection failures should be recovered before issuing more movement or gripper commands."
+        ]
+      },
       "id": "recovery.present_position_sync_read",
       "kind": "failure",
       "metadata": {
+        "category": "avoid",
         "error": "Present_Position sync read"
       },
       "triggers": ["Present_Position", "sync read", "status packet", "connection error", "failed to sync read", "no status packet"]
@@ -110,7 +205,12 @@
       "id": "pose.home",
       "kind": "state",
       "metadata": {
+        "category": "do",
         "pose": "home"
+      },
+      "tool_options": {
+        "lerobot": ["move_to_saved_pose", "get_joint_positions"],
+        "roboviewer": ["move_to_saved_pose", "get_joint_positions"]
       },
       "triggers": ["home", "home pose", "take it home", "go home"]
     },
@@ -122,7 +222,12 @@
       "id": "pose.test",
       "kind": "state",
       "metadata": {
+        "category": "do",
         "pose": "test1"
+      },
+      "tool_options": {
+        "lerobot": ["list_saved_poses", "move_to_saved_pose", "get_joint_positions"],
+        "roboviewer": ["list_saved_poses", "move_to_saved_pose", "get_joint_positions"]
       },
       "triggers": ["test pose", "test1", "named pose", "take it to test"]
     },
@@ -134,6 +239,7 @@
       "id": "safety.real_hardware",
       "kind": "safety",
       "metadata": {
+        "category": "verification",
         "scope": "robot"
       },
       "triggers": ["real hardware", "motion", "move robot", "robot movement", "tool error"]

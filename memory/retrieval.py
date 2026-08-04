@@ -143,7 +143,11 @@ class MemoryContextPack:
                     continue
                 if item.is_generic_success:
                     continue
-                lines.append(f"{heading}: {item.text}")
+                text = item.text.strip()
+                tools = _metadata_tools(item.metadata)
+                if tools and not any(tool in text for tool in tools):
+                    text = f"{text} Backend tools: {', '.join(tools)}."
+                lines.append(f"{heading}: {text}")
         return lines
 
     def _conflicts_with_query(self, item: RetrievedMemory) -> bool:
@@ -200,10 +204,16 @@ class MemoryRetrievalRouter:
         graph_store: Any = _DEFAULT_GRAPH,
         semantic_store: SemanticMemoryStore | None = None,
         known_joint_names: set[str] | None = None,
+        backend: str | None = None,
     ) -> None:
         self.legacy_store = legacy_store
         self.bundle_store = bundle_store
-        self.graph_store = _default_graph_store() if graph_store is _DEFAULT_GRAPH else graph_store
+        self.backend = backend.strip().lower() if isinstance(backend, str) and backend.strip() else None
+        self.graph_store = (
+            _default_graph_store(self.backend)
+            if graph_store is _DEFAULT_GRAPH
+            else graph_store
+        )
         self.semantic_store = semantic_store
         self.known_joint_names = {name.lower() for name in known_joint_names or ()}
 
@@ -492,6 +502,15 @@ def _dedupe_key(text: str) -> str:
     return " ".join(text.lower().split())
 
 
+def _metadata_tools(metadata: dict[str, Any]) -> list[str]:
+    tools = metadata.get("tools", [])
+    if isinstance(tools, str):
+        return [tools]
+    if isinstance(tools, list):
+        return [str(tool) for tool in tools if str(tool).strip()]
+    return []
+
+
 def _recency_bonus(recency: int) -> float:
     return max(0.0, 3.0 - (recency * 0.1))
 
@@ -561,10 +580,10 @@ def _extract_pose_name(text: str) -> str | None:
     return None
 
 
-def _default_graph_store() -> Any | None:
+def _default_graph_store(backend: str | None = None) -> Any | None:
     try:
         from memory.knowledge_graph import KnowledgeGraphStore
 
-        return KnowledgeGraphStore.default()
+        return KnowledgeGraphStore.default(backend=backend)
     except (FileNotFoundError, ValueError):
         return None

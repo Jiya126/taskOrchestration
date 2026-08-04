@@ -21,7 +21,9 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime, timezone
 
+from evals.metrics import append_record, compute_metrics, load_records
 from orchestration.robot_preview import RobotPreviewOrchestrator
 
 
@@ -212,6 +214,58 @@ def _print_execution(result: dict) -> None:
     _print_final_response(final_response)
 
 
+def _print_compact_execution(result: dict) -> str:
+    draft = result["draft"]
+    review = result["review"]
+    calls = draft.get("tool_calls", []) or []
+    results = draft.get("tool_results", []) or []
+    errors = draft.get("tool_errors", []) or []
+    final_response = _execution_final_response(draft, results, review)
+
+    print("\n" + "=" * 60)
+    print("ROBOT EVAL RUN")
+    print("=" * 60)
+    print(f"\nGOAL\n  {result['goal']}")
+
+    print("\nRECALLED MEMORY")
+    memories = _recalled_feedback(result)
+    if memories:
+        for index, item in enumerate(memories, start=1):
+            print(f"  {index}. {item}")
+    else:
+        print("  (none)")
+
+    print(f"\nTOOL CALLS ({len(calls)})")
+    for call in calls:
+        args = call.get("args") or {}
+        arg_s = ", ".join(f"{key}={value}" for key, value in args.items())
+        print(f"  - {call.get('name', '?')}({arg_s})")
+    if not calls:
+        print("  (none)")
+
+    print(f"\nTOOL RESULTS ({len(results)})")
+    for item in results:
+        print(f"  - {item.get('name', '?')}: {item.get('content', '')}")
+    if not results:
+        print("  (none)")
+
+    if errors:
+        print(f"\nTOOL ERRORS ({len(errors)})")
+        for error in errors:
+            print(f"  - {error}")
+
+    print(
+        f"\nVERIFIER\n  approved={review.get('approved')} "
+        f"score={review.get('score')} failure_type={review.get('failure_type')}"
+    )
+    for item in review.get("feedback", []) or []:
+        print(f"  - {item}")
+
+    print("\nFINAL RESPONSE")
+    print(f"  {final_response}")
+    return final_response
+
+
 def _build_agent_config(args: argparse.Namespace):
     from lerobot_agents import AgentSystemConfig
 
@@ -247,7 +301,13 @@ def _run_preview(goal: str, as_json: bool) -> None:
         _print_preview(result)
 
 
-def _run_execute(goal: str, as_json: bool, args: argparse.Namespace) -> None:
+def _run_execute(
+    goal: str,
+    as_json: bool,
+    args: argparse.Namespace,
+    *,
+    render: bool = True,
+) -> dict:
     from orchestration.robot_swarm import RobotSwarmOrchestrator
 
     config = _build_agent_config(args)
@@ -269,14 +329,144 @@ def _run_execute(goal: str, as_json: bool, args: argparse.Namespace) -> None:
     _disable_json_logs(orchestrator)
     try:
         result = orchestrator.run(goal)
-        if as_json:
-            print(json.dumps(result, indent=2, default=str))
-        else:
-            _print_execution(result)
+        if render:
+            if as_json:
+                print(json.dumps(result, indent=2, default=str))
+            else:
+                _print_execution(result)
+        return result
     finally:
         service = orchestrator.service
         if service is not None and hasattr(service, "disconnect"):
             service.disconnect()
+
+
+def _run_eval(goal: str, args: argparse.Namespace) -> None:
+    result = _run_execute(goal, False, args, render=False)
+    final_response = _print_compact_execution(result)
+    record = _prompt_eval_record(result, final_response)
+    append_record(args.eval_output, record)
+    records = load_records(args.eval_output)
+    metrics = compute_metrics(records)
+    print(f"\nSaved eval record: {args.eval_output}")
+    _print_eval_metrics(metrics)
+
+
+def _prompt_eval_record(result: dict, final_response: str) -> dict:
+    draft = result.get("draft", {}) or {}
+    review = result.get("review", {}) or {}
+    recalled = _recalled_feedback(result)
+    actual_tools = list(draft.get("actual_tools", []) or _tool_names(draft))
+    expected_tools = _ask_csv(
+        "Expected tools",
+        list(draft.get("expected_tools", []) or []),
+    )
+    forbidden_tools = _ask_csv("Forbidden tools", [])
+    memory_labels = _ask_memory_labels(recalled)
+    true_success_label = _ask_choice(
+        "Did the robot truly succeed?",
+        {"y": "yes", "yes": "yes", "p": "partial", "partial": "partial", "n": "no", "no": "no"},
+    )
+    final_response_accuracy = _ask_choice(
+        "Final response accuracy",
+        {
+            "a": "accurate",
+            "accurate": "accurate",
+            "s": "semi-accurate",
+            "semi": "semi-accurate",
+            "semi-accurate": "semi-accurate",
+            "m": "misleading",
+            "misleading": "misleading",
+            "w": "wrong",
+            "wrong": "wrong",
+        },
+    )
+    note = input("Optional note (Enter to skip): ").strip()
+
+    return {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "goal": result.get("goal", ""),
+        "expected_tools": expected_tools,
+        "forbidden_tools": forbidden_tools,
+        "recalled_memories": recalled,
+        "memory_labels": memory_labels,
+        "actual_tools": actual_tools,
+        "tool_calls": draft.get("tool_calls", []) or [],
+        "tool_results": draft.get("tool_results", []) or [],
+        "tool_errors": draft.get("tool_errors", []) or [],
+        "attempts": int(result.get("attempts", 1) or 1),
+        "approved": bool(review.get("approved", False)),
+        "first_attempt_approved": _first_attempt_approved(result),
+        "memory_present": bool(recalled),
+        "true_success_label": true_success_label,
+        "final_response": final_response,
+        "final_response_accuracy": final_response_accuracy,
+        "note": note,
+    }
+
+
+def _ask_csv(prompt: str, default: list[str]) -> list[str]:
+    default_s = ", ".join(default)
+    suffix = f" [{default_s}]" if default_s else ""
+    raw = input(f"{prompt}{suffix}: ").strip()
+    if not raw:
+        return default
+    return [item.strip() for item in raw.split(",") if item.strip()]
+
+
+def _ask_memory_labels(memories: list[str]) -> list[dict]:
+    labels: list[dict] = []
+    if not memories:
+        return labels
+    print("\nLabel recalled memories: r=relevant, i=irrelevant, h=harmful")
+    choices = {
+        "r": "relevant",
+        "relevant": "relevant",
+        "i": "irrelevant",
+        "irrelevant": "irrelevant",
+        "h": "harmful",
+        "harmful": "harmful",
+    }
+    for index, memory in enumerate(memories, start=1):
+        label = _ask_choice(f"Memory {index}: {memory}", choices)
+        labels.append({"text": memory, "label": label})
+    return labels
+
+
+def _ask_choice(prompt: str, choices: dict[str, str]) -> str:
+    while True:
+        raw = input(f"{prompt}: ").strip().lower()
+        if raw in choices:
+            return choices[raw]
+        allowed = "/".join(sorted(choices))
+        print(f"Please enter one of: {allowed}")
+
+
+def _tool_names(draft: dict) -> list[str]:
+    names: list[str] = []
+    seen: set[str] = set()
+    for item in [*(draft.get("tool_calls", []) or []), *(draft.get("tool_results", []) or [])]:
+        name = str(item.get("name", "")).strip()
+        if name and name not in seen:
+            seen.add(name)
+            names.append(name)
+    return names
+
+
+def _first_attempt_approved(result: dict) -> bool | None:
+    for event in result.get("event_log", []) or []:
+        if event.get("actor") != "ReviewerAgent":
+            continue
+        details = event.get("details", {}) or {}
+        if int(details.get("attempt", 0) or 0) == 1:
+            return bool(details.get("approved", False))
+    return None
+
+
+def _print_eval_metrics(metrics: dict) -> None:
+    print("\nCUMULATIVE EVAL METRICS")
+    for key, value in metrics.items():
+        print(f"  {key}: {value if value is not None else 'n/a'}")
 
 
 def main() -> None:
@@ -317,6 +507,16 @@ def main() -> None:
         default="noop",
         help="Human feedback prompter for memory bundles",
     )
+    parser.add_argument(
+        "--eval",
+        action="store_true",
+        help="Run compact eval mode and ask for manual labels after each goal",
+    )
+    parser.add_argument(
+        "--eval-output",
+        default="evals/runs.jsonl",
+        help="JSONL file for eval records (default: evals/runs.jsonl)",
+    )
 
     dry = parser.add_mutually_exclusive_group()
     dry.add_argument(
@@ -334,10 +534,14 @@ def main() -> None:
     )
 
     args = parser.parse_args()
+    if args.eval and args.preview:
+        parser.error("--eval cannot be combined with --preview")
 
     if args.preview:
         print("Robot agent planning preview [no SDK, simulator, or hardware]")
         runner = lambda goal: _run_preview(goal, args.json)
+    elif args.eval:
+        runner = lambda goal: _run_eval(goal, args)
     else:
         runner = lambda goal: _run_execute(goal, args.json, args)
 
@@ -345,8 +549,9 @@ def main() -> None:
         runner(args.goal)
         return
 
+    mode = "Interactive eval mode" if args.eval else "Interactive mode"
     print(
-        "Interactive mode. Enter a goal and press Enter "
+        f"{mode}. Enter a goal and press Enter "
         "(empty line, 'quit', or Ctrl-D to exit)."
     )
     while True:
