@@ -1,0 +1,326 @@
+{
+  "bundle_id": "1b752e4c-1c5c-48b4-b07b-44ab6add535d",
+  "context": {
+    "goal": "open gripper and then go to home",
+    "injected_memory_ids": [
+      "pack.test.step5",
+      "pack.test.step2",
+      "pack.test.step4",
+      "pack.test.step4",
+      "pack.test.step3",
+      "pack.test.step3",
+      "31a4ba46-50ff-4ad4-afaf-fc69a999c6a7",
+      "31a4ba46-50ff-4ad4-afaf-fc69a999c6a7",
+      "31a4ba46-50ff-4ad4-afaf-fc69a999c6a7",
+      "872d4896-15ad-42da-9a0d-df6011931695",
+      "872d4896-15ad-42da-9a0d-df6011931695",
+      "pack.test.step1"
+    ],
+    "normalized_brief": "Produce a clear draft, review it, and persist useful feedback.",
+    "robot_config_digest": {},
+    "task_graph": {
+      "goal": "open gripper and then go to home",
+      "nodes": [
+        {
+          "description": "Normalize the requested outcome: open gripper and then go to home",
+          "id": "task-1",
+          "title": "Clarify robot goal"
+        },
+        {
+          "description": "Identify required poses, coordinates, objects, machine state, and safety constraints.",
+          "id": "task-2",
+          "title": "Check prerequisites"
+        },
+        {
+          "description": "Use prior lessons: Do: For goals like \"return to home and open gripper\", call tools in order: move_to_zero \u2192 open_gripper. | Do: For goals like \"open gripper and move to your left\", call tools in order: open_gripper \u2192 move_translate. | Do: For goals like \"go to home, close gripper and move 10cm up\", call tools in order: move_to_zero \u2192 close_gripper \u2192 move_translate.",
+          "id": "task-3",
+          "title": "Apply recalled reviewer feedback"
+        },
+        {
+          "description": "Read joint angles and end-effector pose before moving.",
+          "id": "task-4",
+          "title": "Read current state"
+        },
+        {
+          "description": "Plan a collision-free move to the configured home pose.",
+          "id": "task-5",
+          "title": "Move home"
+        },
+        {
+          "description": "Plan setting the gripper to its configured open position.",
+          "id": "task-6",
+          "title": "Open gripper"
+        },
+        {
+          "description": "Define checks that confirm the requested goal would be satisfied.",
+          "id": "task-7",
+          "title": "Verify planned outcome"
+        }
+      ]
+    }
+  },
+  "created_at": "2026-08-08T06:45:21.521949+00:00",
+  "description": "open gripper and then go to home: succeeded, tools: move_to_zero, open_gripper.",
+  "human_feedback": null,
+  "lesson": {
+    "actual_tools": [
+      "move_to_zero",
+      "open_gripper"
+    ],
+    "failure_type": null,
+    "intent": {
+      "action": "open",
+      "direction": null,
+      "distance": null,
+      "goal": "open gripper and then go to home",
+      "target": "gripper"
+    },
+    "lesson": "For open gripper goals, use move_to_zero, open_gripper and verify the gripper state afterwards.",
+    "observations": {
+      "gripper": 100.0,
+      "gripper_mode": "logical"
+    },
+    "outcome": "logical-only",
+    "recommended_next_instruction": "",
+    "required_tools": [
+      "open_gripper",
+      "set_gripper_opening"
+    ],
+    "tool_errors": []
+  },
+  "provenance": {
+    "event_count": 8,
+    "run_record_id": "61e8b6ed-e2e0-4229-a95c-d32710b1ca67",
+    "source": "auto",
+    "structured_run_id": "7dccc407-ffd7-4a64-a279-c9690207e594",
+    "trace_id": "b8b7e354-76d9-4a32-9094-372dda445125"
+  },
+  "response": {
+    "attempts": 1,
+    "instruction_sent": "open gripper and then go to home\n\nApply these prior lessons / corrections while executing: Do: For goals like \"return to home and open gripper\", call tools in order: move_to_zero \u2192 open_gripper. | Do: For goals like \"open gripper and move to your left\", call tools in order: open_gripper \u2192 move_translate. | Do: For goals like \"go to home, close gripper and move 10cm up\", call tools in order: move_to_zero \u2192 close_gripper \u2192 move_translate.",
+    "tool_calls": [
+      {
+        "args": {},
+        "name": "move_to_zero",
+        "node": "agent"
+      },
+      {
+        "args": {},
+        "name": "move_to_zero",
+        "node": "agent"
+      },
+      {
+        "args": {},
+        "name": "open_gripper",
+        "node": "agent"
+      }
+    ],
+    "transcript": [
+      {
+        "content": "Successfully transferred to motion_agent",
+        "node": "supervisor"
+      },
+      {
+        "content": "Moved arm to the all-zero home pose.",
+        "node": "tools"
+      },
+      {
+        "content": "Moved arm to the all-zero home pose.",
+        "node": "tools"
+      },
+      {
+        "content": "I have moved the arm to the home pose. Now, please open the gripper.",
+        "node": "agent"
+      },
+      {
+        "content": "I have moved the arm to the home pose. Now, please open the gripper.",
+        "node": "motion_agent"
+      },
+      {
+        "content": "Transferring back to supervisor",
+        "node": "motion_agent"
+      },
+      {
+        "content": "Successfully transferred back to supervisor",
+        "node": "motion_agent"
+      },
+      {
+        "content": "Successfully transferred to motion_agent",
+        "node": "supervisor"
+      },
+      {
+        "content": "I have moved the arm to the home pose. Now, please open the gripper.",
+        "node": "supervisor"
+      },
+      {
+        "content": "Transferring back to supervisor",
+        "node": "supervisor"
+      },
+      {
+        "content": "Successfully transferred back to supervisor",
+        "node": "supervisor"
+      },
+      {
+        "content": "Successfully transferred to gripper_agent",
+        "node": "supervisor"
+      },
+      {
+        "content": "Gripper opened (100).",
+        "node": "tools"
+      },
+      {
+        "content": "The gripper is now fully open.",
+        "node": "agent"
+      },
+      {
+        "content": "The gripper is now fully open.",
+        "node": "gripper_agent"
+      },
+      {
+        "content": "Transferring back to supervisor",
+        "node": "gripper_agent"
+      },
+      {
+        "content": "Successfully transferred back to supervisor",
+        "node": "gripper_agent"
+      },
+      {
+        "content": "The task is complete. The arm has been moved to the home position, and the gripper is now open.",
+        "node": "agent"
+      },
+      {
+        "content": "Successfully transferred to motion_agent",
+        "node": "supervisor"
+      },
+      {
+        "content": "I have moved the arm to the home pose. Now, please open the gripper.",
+        "node": "supervisor"
+      },
+      {
+        "content": "Transferring back to supervisor",
+        "node": "supervisor"
+      },
+      {
+        "content": "Successfully transferred back to supervisor",
+        "node": "supervisor"
+      },
+      {
+        "content": "Successfully transferred to gripper_agent",
+        "node": "supervisor"
+      },
+      {
+        "content": "The gripper is now fully open.",
+        "node": "supervisor"
+      },
+      {
+        "content": "Transferring back to supervisor",
+        "node": "supervisor"
+      },
+      {
+        "content": "Successfully transferred back to supervisor",
+        "node": "supervisor"
+      },
+      {
+        "content": "The task is complete. The arm has been moved to the home position, and the gripper is now open.",
+        "node": "supervisor"
+      }
+    ]
+  },
+  "results": {
+    "telemetry": [
+      {
+        "achieved": {
+          "gripper": 0.0,
+          "joint1": 0.0,
+          "joint2": 0.0,
+          "joint3": 0.0,
+          "joint4": 0.0,
+          "joint5": 0.0,
+          "joint6": 0.0
+        },
+        "commanded": {
+          "joint1": 0.0,
+          "joint2": 0.0,
+          "joint3": 0.0,
+          "joint4": 0.0,
+          "joint5": 0.0,
+          "joint6": 0.0
+        },
+        "skill": "move_to_joints",
+        "ts": "2026-08-08T06:45:14.745835+00:00"
+      },
+      {
+        "achieved": {
+          "gripper": 0.0,
+          "joint1": 0.0,
+          "joint2": 0.0,
+          "joint3": 0.0,
+          "joint4": 0.0,
+          "joint5": 0.0,
+          "joint6": 0.0
+        },
+        "commanded": {
+          "joint1": 0.0,
+          "joint2": 0.0,
+          "joint3": 0.0,
+          "joint4": 0.0,
+          "joint5": 0.0,
+          "joint6": 0.0
+        },
+        "skill": "move_to_joints",
+        "ts": "2026-08-08T06:45:16.456401+00:00"
+      }
+    ],
+    "tool_errors": [],
+    "tool_results": [
+      {
+        "content": "Moved arm to the all-zero home pose.",
+        "name": "move_to_zero",
+        "node": "tools"
+      },
+      {
+        "content": "Moved arm to the all-zero home pose.",
+        "name": "move_to_zero",
+        "node": "tools"
+      },
+      {
+        "content": "Gripper opened (100).",
+        "name": "open_gripper",
+        "node": "tools"
+      }
+    ],
+    "verdict": {
+      "actual_tools": [
+        "move_to_zero",
+        "open_gripper"
+      ],
+      "approved": true,
+      "failure_type": null,
+      "feedback": [
+        "Verified logical gripper state: gripper=100.00 after tool(s): move_to_zero, open_gripper."
+      ],
+      "lesson": "For open gripper goals, use move_to_zero, open_gripper and verify the gripper state afterwards.",
+      "observations": {
+        "gripper": 100.0,
+        "gripper_mode": "logical"
+      },
+      "recommended_next_instruction": "",
+      "required_tools": [
+        "open_gripper",
+        "set_gripper_opening"
+      ],
+      "score": 10
+    }
+  },
+  "schema_version": 1,
+  "tags": [
+    "gripper",
+    "home",
+    "move_to_zero",
+    "open",
+    "open_gripper",
+    "set_gripper_opening",
+    "success"
+  ],
+  "tenant_id": "a9c7169c-3e8d-44c2-b641-48bdbd2661e4"
+}

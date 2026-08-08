@@ -1,0 +1,102 @@
+{
+  "bundle_id": "715b4194-a9b4-46bc-ae95-ed203a05d044",
+  "context": {
+    "goal": "what's my name",
+    "injected_memory_ids": [],
+    "normalized_brief": "Produce a clear draft, review it, and persist useful feedback.",
+    "robot_config_digest": {},
+    "task_graph": {
+      "goal": "what's my name",
+      "nodes": [
+        {
+          "description": "Normalize the requested outcome: what's my name",
+          "id": "task-1",
+          "title": "Clarify robot goal"
+        },
+        {
+          "description": "Identify required poses, coordinates, objects, machine state, and safety constraints.",
+          "id": "task-2",
+          "title": "Check prerequisites"
+        },
+        {
+          "description": "Identify concrete robot motions, gripper actions, and required environmental inputs.",
+          "id": "task-4",
+          "title": "Decompose requested operation"
+        },
+        {
+          "description": "Define checks that confirm the requested goal would be satisfied.",
+          "id": "task-5",
+          "title": "Verify planned outcome"
+        }
+      ]
+    }
+  },
+  "created_at": "2026-08-08T07:01:12.874253+00:00",
+  "description": "what's my name: failed, no_tools_called.",
+  "human_feedback": null,
+  "lesson": {
+    "actual_tools": [],
+    "failure_type": "no_tools_called",
+    "intent": {
+      "action": null,
+      "direction": null,
+      "distance": null,
+      "goal": "what's my name",
+      "target": null
+    },
+    "lesson": "No tools ran; call the tool that directly matches the robot goal.",
+    "observations": {},
+    "outcome": "failure",
+    "recommended_next_instruction": "Retry with a concrete robot tool call and verify the resulting state.",
+    "required_tools": [],
+    "tool_errors": []
+  },
+  "provenance": {
+    "event_count": 11,
+    "run_record_id": "f8e1b6c1-42e0-44e8-a9b3-a954d3b9c230",
+    "source": "auto",
+    "structured_run_id": "a4e7e90d-a25f-4f3a-80bb-235f4011e363",
+    "trace_id": "c4f88e87-a34a-47ae-8db9-bef11819be6e"
+  },
+  "response": {
+    "attempts": 2,
+    "instruction_sent": "what's my name\n\nApply these prior lessons / corrections while executing: Retry correction: Retry with a concrete robot tool call and verify the resulting state.",
+    "tool_calls": [],
+    "transcript": [
+      {
+        "content": "I don't have access to personal information, including your name. However, if you have a specific task for the robot arm, please let me know, and I can assist you with that!",
+        "node": "agent"
+      },
+      {
+        "content": "I don't have access to personal information, including your name. However, if you have a specific task for the robot arm, please let me know, and I can assist you with that!",
+        "node": "supervisor"
+      }
+    ]
+  },
+  "results": {
+    "telemetry": [],
+    "tool_errors": [],
+    "tool_results": [],
+    "verdict": {
+      "actual_tools": [],
+      "approved": false,
+      "failure_type": "no_tools_called",
+      "feedback": [
+        "No robot tools were called. Decompose the goal into concrete motion / gripper / state actions and invoke the matching skill."
+      ],
+      "lesson": "No tools ran; call the tool that directly matches the robot goal.",
+      "observations": {},
+      "recommended_next_instruction": "Retry with a concrete robot tool call and verify the resulting state.",
+      "required_tools": [],
+      "score": 3
+    }
+  },
+  "schema_version": 1,
+  "tags": [
+    "failure",
+    "name",
+    "no_tools_called",
+    "what's"
+  ],
+  "tenant_id": "9c1d9c7f-046f-4b51-bf16-027a93a3d896"
+}

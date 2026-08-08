@@ -25,6 +25,7 @@ from agents.robot_planner import RobotPlannerAgent
 from agents.robot_verifier import RobotStateVerifierAgent
 from collector import CLIFeedbackPrompter, MemoryCollector, NoopFeedbackPrompter
 from memory.bundle_store import BundleStore
+from memory.pack_store import PackStore
 from memory.retrieval import MemoryRetrievalRouter
 from orchestration.swarm import RunContext, SwarmOrchestrator
 
@@ -40,12 +41,19 @@ class RobotSwarmOrchestrator(SwarmOrchestrator):
         robot_system: Optional pre-built robot system exposing ``stream(goal)``
             (and ``service``). Injecting one keeps tests offline (no LLM, no
             hardware). When ``None`` a real ``RobotAgentSystem`` is created.
+        memory_packs: When a list (including empty), recall is pack-scoped only.
+            ``None`` keeps legacy global memory (shared state + robot_knowledge).
+            Empty list means no pack recall.
     """
 
     robot_config: Any | None = None
     robot_system: Any | None = None
     feedback: str = "noop"  # "noop" (CI/automated) or "cli" (interactive operator)
     bundle_root: str = "memory/bundles"
+    pack_root: str = "memory/packs"
+    memory_packs: list[str] | None = None
+    # Robot path: archive runs as bundles only; do not grow legacy shared_state.
+    persist_legacy_memory: bool = False
 
     def __post_init__(self) -> None:
         super().__post_init__()
@@ -62,20 +70,35 @@ class RobotSwarmOrchestrator(SwarmOrchestrator):
         self.planner = RobotPlannerAgent()
         self.builder = RobotExecutorAgent(system=system)
         self.reviewer = RobotStateVerifierAgent()
+        backend = getattr(getattr(active_config, "robot", None), "backend", None)
 
         if self.post_task_hook is None:
             prompter = (
                 CLIFeedbackPrompter() if self.feedback == "cli" else NoopFeedbackPrompter()
             )
+            # When packs are selected, write new bundles into the first pack.
+            write_root = self.bundle_root
+            if self.memory_packs:
+                write_root = str(PackStore(self.pack_root).pack_dir(self.memory_packs[0]) / "bundles")
             self.collector = MemoryCollector(
-                bundle_store=BundleStore(self.bundle_root),
+                bundle_store=BundleStore(write_root),
                 feedback_prompter=prompter,
             )
+            # Bundles are always written by the collector, but not injected into
+            # recall by default (use_bundles=False). Legacy shared_state is also
+            # kept write-side-only for now so past conversation noise stays out of
+            # planner context; only the knowledge graph is recalled until you
+            # explicitly re-enable lanes.
             self.memory.retriever = MemoryRetrievalRouter(
                 legacy_store=self.memory_backend,
                 bundle_store=self.collector.bundle_store,
                 known_joint_names=self._known_joint_names(),
-                backend=getattr(getattr(active_config, "robot", None), "backend", None),
+                backend=backend,
+                memory_packs=self.memory_packs,
+                pack_root=self.pack_root,
+                use_bundles=False,
+                use_legacy=False,
+                use_graph=True,
             )
             self.post_task_hook = self.collector.collect
 

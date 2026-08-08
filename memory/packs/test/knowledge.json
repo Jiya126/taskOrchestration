@@ -1,0 +1,256 @@
+{
+  "records": [
+    {
+      "facts": [
+        "The active memory pack is \"test\" for a machine tending application.",
+        "Typical workflows in this cell: pick up the object and go 10cm up; open gripper and move to your left; move to inspect pose and open gripper; go to home, close gripper and move 10cm up; return to home and open gripper.",
+        "When giving the final response, speak as a helpful machine tending assistant for this cell \u2014 describe outcomes in application language (e.g. part gripped, raised to clear height), not as a raw tool dump."
+      ],
+      "id": "pack.test.context",
+      "kind": "context",
+      "metadata": {
+        "always": true,
+        "application": "machine_tending",
+        "building_description": "",
+        "category": "context",
+        "pack_id": "test"
+      },
+      "tool_options": {},
+      "triggers": []
+    },
+    {
+      "facts": [
+        "For goals like \"pick up the object and go 10cm up\", call tools in order: close_gripper \u2192 move_translate.",
+        "Prior run for \"pick up the object and go 10cm up\" was marked partial; prefer the listed tool sequence strictly."
+      ],
+      "id": "pack.test.step1",
+      "kind": "workflow",
+      "metadata": {
+        "application": "machine_tending",
+        "avoid_tools": [
+          "get_joint_positions",
+          "get_end_effector_pose",
+          "list_saved_poses",
+          "set_gripper_opening"
+        ],
+        "category": "do",
+        "goal": "pick up the object and go 10cm up",
+        "outcome": "partial",
+        "pack_id": "test",
+        "preferred_tools": [
+          "close_gripper",
+          "move_translate"
+        ],
+        "tools_correct": false
+      },
+      "tool_options": {
+        "lerobot": [
+          "close_gripper",
+          "move_translate"
+        ],
+        "roboviewer": [
+          "close_gripper",
+          "move_translate"
+        ]
+      },
+      "triggers": [
+        "pick up the object and go 10cm up",
+        "pick",
+        "object",
+        "10cm",
+        "pick object"
+      ]
+    },
+    {
+      "facts": [
+        "Avoid: get_joint_positions, get_end_effector_pose, list_saved_poses, set_gripper_opening when handling \"pick up the object and go 10cm up\"."
+      ],
+      "id": "pack.test.step1.avoid",
+      "kind": "workflow_avoid",
+      "metadata": {
+        "application": "machine_tending",
+        "avoid_tools": [
+          "get_joint_positions",
+          "get_end_effector_pose",
+          "list_saved_poses",
+          "set_gripper_opening"
+        ],
+        "category": "avoid",
+        "goal": "pick up the object and go 10cm up",
+        "pack_id": "test",
+        "preferred_tools": [
+          "close_gripper",
+          "move_translate"
+        ]
+      },
+      "tool_options": {},
+      "triggers": [
+        "pick up the object and go 10cm up",
+        "pick",
+        "object",
+        "10cm",
+        "pick object"
+      ]
+    },
+    {
+      "facts": [
+        "For goals like \"open gripper and move to your left\", call tools in order: open_gripper \u2192 move_translate."
+      ],
+      "id": "pack.test.step2",
+      "kind": "workflow",
+      "metadata": {
+        "application": "machine_tending",
+        "avoid_tools": [],
+        "category": "do",
+        "goal": "open gripper and move to your left",
+        "outcome": "yes",
+        "pack_id": "test",
+        "preferred_tools": [
+          "open_gripper",
+          "move_translate"
+        ],
+        "tools_correct": true
+      },
+      "tool_options": {
+        "lerobot": [
+          "open_gripper",
+          "move_translate"
+        ],
+        "roboviewer": [
+          "open_gripper",
+          "move_translate"
+        ]
+      },
+      "triggers": [
+        "open gripper and move to your left",
+        "open",
+        "gripper",
+        "move",
+        "your",
+        "left",
+        "open gripper"
+      ]
+    },
+    {
+      "facts": [
+        "For goals like \"move to inspect pose and open gripper\", call tools in order: move_to_pose \u2192 open_gripper.",
+        "Prior run for \"move to inspect pose and open gripper\" was marked no; prefer the listed tool sequence strictly."
+      ],
+      "id": "pack.test.step3",
+      "kind": "workflow",
+      "metadata": {
+        "application": "machine_tending",
+        "avoid_tools": [],
+        "category": "do",
+        "goal": "move to inspect pose and open gripper",
+        "outcome": "no",
+        "pack_id": "test",
+        "preferred_tools": [
+          "move_to_pose",
+          "open_gripper"
+        ],
+        "tools_correct": false
+      },
+      "tool_options": {
+        "lerobot": [
+          "move_to_pose",
+          "open_gripper"
+        ],
+        "roboviewer": [
+          "move_to_pose",
+          "open_gripper"
+        ]
+      },
+      "triggers": [
+        "move to inspect pose and open gripper",
+        "move",
+        "inspect",
+        "pose",
+        "open",
+        "gripper",
+        "move inspect"
+      ]
+    },
+    {
+      "facts": [
+        "For goals like \"go to home, close gripper and move 10cm up\", call tools in order: move_to_zero \u2192 close_gripper \u2192 move_translate.",
+        "Prior run for \"go to home, close gripper and move 10cm up\" was marked partial; prefer the listed tool sequence strictly."
+      ],
+      "id": "pack.test.step4",
+      "kind": "workflow",
+      "metadata": {
+        "application": "machine_tending",
+        "avoid_tools": [],
+        "category": "do",
+        "goal": "go to home, close gripper and move 10cm up",
+        "outcome": "partial",
+        "pack_id": "test",
+        "preferred_tools": [
+          "move_to_zero",
+          "close_gripper",
+          "move_translate"
+        ],
+        "tools_correct": false
+      },
+      "tool_options": {
+        "lerobot": [
+          "move_to_zero",
+          "close_gripper",
+          "move_translate"
+        ],
+        "roboviewer": [
+          "move_to_zero",
+          "close_gripper",
+          "move_translate"
+        ]
+      },
+      "triggers": [
+        "go to home, close gripper and move 10cm up",
+        "home",
+        "close",
+        "gripper",
+        "move",
+        "10cm",
+        "home close"
+      ]
+    },
+    {
+      "facts": [
+        "For goals like \"return to home and open gripper\", call tools in order: move_to_zero \u2192 open_gripper."
+      ],
+      "id": "pack.test.step5",
+      "kind": "workflow",
+      "metadata": {
+        "application": "machine_tending",
+        "avoid_tools": [],
+        "category": "do",
+        "goal": "return to home and open gripper",
+        "outcome": "yes",
+        "pack_id": "test",
+        "preferred_tools": [
+          "move_to_zero",
+          "open_gripper"
+        ],
+        "tools_correct": true
+      },
+      "tool_options": {
+        "lerobot": [
+          "move_to_zero",
+          "open_gripper"
+        ],
+        "roboviewer": [
+          "move_to_zero",
+          "open_gripper"
+        ]
+      },
+      "triggers": [
+        "return to home and open gripper",
+        "return",
+        "home",
+        "open",
+        "gripper",
+        "return home"
+      ]
+    }
+  ]
+}

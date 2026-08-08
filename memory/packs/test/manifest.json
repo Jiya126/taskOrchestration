@@ -1,0 +1,16 @@
+{
+  "application": "machine_tending",
+  "created_at": "2026-08-08T06:24:10.745970+00:00",
+  "goals": [
+    "pick up the object and go 10cm up",
+    "open gripper and move to your left",
+    "move to inspect pose and open gripper",
+    "go to home, close gripper and move 10cm up",
+    "return to home and open gripper"
+  ],
+  "hardware": "",
+  "name": "test",
+  "pack_id": "test",
+  "project_id": "untitled-project-5bp5hz",
+  "source": "training_v1"
+}

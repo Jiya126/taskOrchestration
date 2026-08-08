@@ -85,6 +85,7 @@ class RobotExecutorAgent:
         actual_tools = actual_tool_names(tool_calls, tool_results)
         observations = parse_observations(tool_results)
         classes = tool_classes(actual_tools)
+        final_response = self._extract_final_response(transcript)
 
         return {
             "goal": goal,
@@ -100,6 +101,7 @@ class RobotExecutorAgent:
             "tool_results": tool_results,
             "tool_errors": tool_errors,
             "transcript": transcript,
+            "final_response": final_response,
             "sections": self._build_sections(
                 transcript,
                 tool_calls,
@@ -109,6 +111,7 @@ class RobotExecutorAgent:
                 expected_tools,
                 actual_tools,
                 observations,
+                final_response,
             ),
         }
 
@@ -207,15 +210,60 @@ class RobotExecutorAgent:
     @staticmethod
     def _compose_instruction(goal: str, recalled_feedback: list[str] | None) -> str:
         """Augment the goal with prior feedback so retries/memory take effect."""
-        feedback = recalled_feedback or []
+        feedback = [str(item).strip() for item in (recalled_feedback or []) if str(item).strip()]
         if not feedback:
-            return goal
-        notes = " | ".join(str(item) for item in feedback)
-        return (
-            f"{goal}\n\n"
-            "Apply these prior lessons / corrections while executing: "
-            f"{notes}"
+            return (
+                f"{goal}\n\n"
+                "After finishing the robot actions, reply with a short user-facing "
+                "final response (what you did in plain language)."
+            )
+
+        context_lines = [
+            item
+            for item in feedback
+            if item.lower().startswith(("context:", "human note:", "application:"))
+        ]
+        tool_lines = [item for item in feedback if item not in context_lines]
+        parts = [goal, ""]
+        if context_lines:
+            parts.append("Project / user context (use this voice in your final reply):")
+            parts.extend(f"- {line}" for line in context_lines)
+            parts.append("")
+        if tool_lines:
+            parts.append("Apply these prior lessons / corrections while executing:")
+            parts.extend(f"- {line}" for line in tool_lines)
+            parts.append("")
+        parts.append(
+            "After the tools finish, ALWAYS give a short user-facing final response "
+            "in that application context (not just a list of tool names)."
         )
+        return "\n".join(parts)
+
+    @staticmethod
+    def _extract_final_response(transcript: list[dict[str, str]]) -> str:
+        """Prefer the last supervisor AI text that looks like a user-facing reply."""
+        preferred_nodes = {"supervisor", "agent", "RobotExecutorAgent"}
+        candidates: list[str] = []
+        for item in transcript:
+            content = str(item.get("content") or "").strip()
+            if not content:
+                continue
+            # Skip raw tool payloads that leaked into transcript.
+            if content.startswith("ERROR:") or content.startswith("{"):
+                continue
+            node = str(item.get("node") or "")
+            if node in preferred_nodes or "supervisor" in node.lower():
+                candidates.append(content)
+            elif not item.get("name"):
+                candidates.append(content)
+        if candidates:
+            return candidates[-1]
+        # Fallback: last non-empty transcript line
+        for item in reversed(transcript):
+            content = str(item.get("content") or "").strip()
+            if content and not content.startswith("ERROR:"):
+                return content
+        return ""
 
     @staticmethod
     def _is_error(content: str) -> bool:
@@ -232,6 +280,7 @@ class RobotExecutorAgent:
         expected_tools: list[str],
         actual_tools: list[str],
         observations: dict[str, Any],
+        final_response: str = "",
     ) -> list[dict[str, str]]:
         """Render an inspectable, Reviewer-friendly summary of the run."""
         steps = "\n".join(f"- [{item['node']}] {item['content']}" for item in transcript)
@@ -244,7 +293,9 @@ class RobotExecutorAgent:
         action_tools = [
             name for name in actual_tools if name not in {"get_joint_positions", "get_end_effector_pose", "list_saved_poses"}
         ]
-        if tool_errors:
+        if final_response.strip():
+            summary = final_response.strip()
+        elif tool_errors:
             summary = f"{len(tool_errors)} error(s): " + " ; ".join(tool_errors)
         elif action_tools:
             summary = f"Completed tool(s): {', '.join(action_tools)}."
@@ -261,6 +312,7 @@ class RobotExecutorAgent:
             {"title": "Executed Steps", "content": steps or "(no agent output)"},
             {"title": "Tool Calls", "content": calls or "(none)"},
             {"title": "Tool Results", "content": results or "(none)"},
+            {"title": "Final Response", "content": final_response.strip() or "(none)"},
             {"title": "Final Summary", "content": summary},
         ]
 

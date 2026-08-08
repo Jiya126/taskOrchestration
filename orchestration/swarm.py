@@ -58,6 +58,12 @@ class SwarmOrchestrator:
         )
     )
     post_task_hook: Callable[[RunContext, dict[str, Any]], Any] | None = None
+    # When True: skip recall (incl. knowledge graph), skip remember, skip collector.
+    # Use this to baseline tool selection without memory bias.
+    disable_memory: bool = False
+    # When False: still run the bundle collector, but do not append compact entries
+    # to the legacy shared_state / sqlite memory store.
+    persist_legacy_memory: bool = True
 
     def __post_init__(self) -> None:
         """Initialize deterministic orchestration components."""
@@ -127,7 +133,10 @@ class SwarmOrchestrator:
             orchestration_span.span_id,
         )
 
-        if hasattr(self.memory, "recall_instruction_lines"):
+        if self.disable_memory:
+            recalled_feedback: list[str] = []
+            injected_memory_ids: list[str] = []
+        elif hasattr(self.memory, "recall_instruction_lines"):
             memory_context = self.memory.recall_context(brief["goal"])
             recalled_feedback = memory_context.to_instruction_lines()
             injected_memory_ids = [
@@ -136,7 +145,6 @@ class SwarmOrchestrator:
                 if item.metadata.get("bundle_id") or item.metadata.get("record_id")
             ]
         else:
-            memory_context = None
             recalled_feedback = self.memory.recall(brief["goal"])
             injected_memory_ids = []
 
@@ -145,6 +153,7 @@ class SwarmOrchestrator:
             "recalled_feedback",
             {
                 "feedback": recalled_feedback,
+                "disabled": self.disable_memory,
                 "tenant_id": self.tenant_context.tenant.tenant_id,
             },
         )
@@ -180,7 +189,20 @@ class SwarmOrchestrator:
             orchestration_span.span_id,
         )
 
-        memory_entry = self.memory.remember(brief["goal"], review, draft)
+        if self.disable_memory:
+            memory_entry = {
+                "goal": brief["goal"],
+                "skipped": True,
+                "reason": "disable_memory",
+            }
+        elif not self.persist_legacy_memory:
+            memory_entry = {
+                "goal": brief["goal"],
+                "skipped": True,
+                "reason": "persist_legacy_memory_disabled",
+            }
+        else:
+            memory_entry = self.memory.remember(brief["goal"], review, draft)
 
         self.event_bus.log(
             "MemoryAgent",
@@ -201,6 +223,7 @@ class SwarmOrchestrator:
         )
 
         result["attempts"] = attempts
+        result["memory_disabled"] = self.disable_memory
 
         orchestration_span.finish(
             approved=review["approved"],
@@ -209,7 +232,7 @@ class SwarmOrchestrator:
 
         result = self._complete_run(result, review)
 
-        if self.post_task_hook is not None:
+        if self.post_task_hook is not None and not self.disable_memory:
             run_context = RunContext(
                 goal=brief["goal"],
                 normalized_brief=brief.get("success_criteria", ""),

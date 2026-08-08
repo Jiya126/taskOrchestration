@@ -170,14 +170,14 @@ class bot_wrapper:
         tool_num: int = 0,
         user_num: int = 0,
     ) -> tuple[bool, str]:
-        """Translate through RoboViewer's native base-link offset RPC."""
-        current_pose = self.get_tcp(tool_num=tool_num, user_num=user_num)
-        if current_pose is None:
-            return False, self.last_error or "Current TCP pose is unavailable"
-        target_pose = list(current_pose)
-        target_pose[0] += float(x)
-        target_pose[1] += float(y)
-        target_pose[2] += float(z)
+        """Translate via RoboViewer's MoveTranslate RPC (metres, agent frame).
+
+        Y is mirrored on the wire to match RoboViewer base_link conventions.
+        Completion is acceptance-only: the viewport animates from live TCP and
+        continuously syncs that pose back into node_bridge, so GetTcp polling
+        races the animation and false-fails with a completion timeout.
+        """
+        del tool_num, user_num
         status = self._client.move_translate(
             float(x),
             -float(y),
@@ -188,7 +188,7 @@ class bot_wrapper:
         success, message = self._from_status(status)
         if not success:
             return success, message
-        return self._wait_for_pose(target_pose)
+        return True, message or "MoveTranslate accepted"
 
     def save_pose(self, pose_name: str) -> tuple[bool, str]:
         return self._from_status(self._client.save_pose(pose_name))

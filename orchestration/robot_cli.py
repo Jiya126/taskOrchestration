@@ -228,12 +228,15 @@ def _print_compact_execution(result: dict) -> str:
     print(f"\nGOAL\n  {result['goal']}")
 
     print("\nRECALLED MEMORY")
-    memories = _recalled_feedback(result)
-    if memories:
-        for index, item in enumerate(memories, start=1):
-            print(f"  {index}. {item}")
+    if result.get("memory_disabled"):
+        print("  (disabled --no-memory)")
     else:
-        print("  (none)")
+        memories = _recalled_feedback(result)
+        if memories:
+            for index, item in enumerate(memories, start=1):
+                print(f"  {index}. {item}")
+        else:
+            print("  (none)")
 
     print(f"\nTOOL CALLS ({len(calls)})")
     for call in calls:
@@ -291,8 +294,42 @@ def _build_agent_config(args: argparse.Namespace):
     return config
 
 
-def _run_preview(goal: str, as_json: bool) -> None:
-    orchestrator = RobotPreviewOrchestrator()
+def _parse_memory_packs(raw: str | None) -> list[str] | None:
+    """Parse --memory-packs. None means resolve from env / project bindings."""
+    if raw is None:
+        return None
+    return [part.strip() for part in str(raw).split(",") if part.strip()]
+
+
+def _resolve_memory_packs(args: argparse.Namespace) -> list[str] | None:
+    """Resolve pack ids for this run.
+
+    Priority:
+      1. --no-memory → handled by caller (packs ignored)
+      2. --memory-packs (including empty string → [])
+      3. ROBOVIEWER_MEMORY_PACKS env
+      4. Project bindings for ROBOVIEWER_PROJECT / --project
+      5. None → legacy global memory
+    """
+    import os
+
+    if getattr(args, "memory_packs", None) is not None:
+        return _parse_memory_packs(args.memory_packs)
+
+    env_packs = os.environ.get("ROBOVIEWER_MEMORY_PACKS")
+    if env_packs is not None:
+        return _parse_memory_packs(env_packs)
+
+    project = getattr(args, "project", None) or os.environ.get("ROBOVIEWER_PROJECT")
+    if project:
+        from memory.project_bindings import ProjectPackBindings
+
+        return ProjectPackBindings().get(str(project).strip())
+    return None
+
+
+def _run_preview(goal: str, as_json: bool, *, no_memory: bool = False) -> None:
+    orchestrator = RobotPreviewOrchestrator(disable_memory=no_memory)
     _disable_json_logs(orchestrator)
     result = orchestrator.run(goal)
     if as_json:
@@ -322,11 +359,22 @@ def _run_execute(
         )
     print(f"Initializing robot swarm orchestrator... [{mode}]")
 
+    no_memory = bool(getattr(args, "no_memory", False))
+    memory_packs = None if no_memory else _resolve_memory_packs(args)
     orchestrator = RobotSwarmOrchestrator(
         robot_config=config,
         feedback=args.feedback,
+        disable_memory=no_memory,
+        memory_packs=memory_packs,
     )
     _disable_json_logs(orchestrator)
+    if no_memory:
+        print("Memory recall/persist disabled (--no-memory)")
+    elif memory_packs is not None:
+        if memory_packs:
+            print(f"Memory packs: {', '.join(memory_packs)}")
+        else:
+            print("Memory packs: (none selected — no recall)")
     try:
         result = orchestrator.run(goal)
         if render:
@@ -398,6 +446,7 @@ def _prompt_eval_record(result: dict, final_response: str) -> dict:
         "approved": bool(review.get("approved", False)),
         "first_attempt_approved": _first_attempt_approved(result),
         "memory_present": bool(recalled),
+        "memory_disabled": bool(result.get("memory_disabled", False)),
         "true_success_label": true_success_label,
         "final_response": final_response,
         "final_response_accuracy": final_response_accuracy,
@@ -513,6 +562,22 @@ def main() -> None:
         help="Run compact eval mode and ask for manual labels after each goal",
     )
     parser.add_argument(
+        "--no-memory",
+        action="store_true",
+        help=(
+            "Disable memory recall and persist (incl. knowledge graph). "
+            "Use to baseline tool selection without memory bias."
+        ),
+    )
+    parser.add_argument(
+        "--memory-packs",
+        default=None,
+        help=(
+            "Comma-separated memory pack ids to recall from "
+            "(empty string = no recall). Omit for legacy global memory."
+        ),
+    )
+    parser.add_argument(
         "--eval-output",
         default="evals/runs.jsonl",
         help="JSONL file for eval records (default: evals/runs.jsonl)",
@@ -539,7 +604,7 @@ def main() -> None:
 
     if args.preview:
         print("Robot agent planning preview [no SDK, simulator, or hardware]")
-        runner = lambda goal: _run_preview(goal, args.json)
+        runner = lambda goal: _run_preview(goal, args.json, no_memory=args.no_memory)
     elif args.eval:
         runner = lambda goal: _run_eval(goal, args)
     else:

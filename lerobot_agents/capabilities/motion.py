@@ -68,7 +68,7 @@ class MotionCapability(Capability):
         """Move the end-effector by a relative Cartesian offset in metres.
 
         Prefer this for goals like "move up 10cm" (``dz=0.10``). On RoboViewer
-        this uses the native translate RPC with wrapper frame conventions.
+        this uses the native MoveTranslate RPC with wrapper frame conventions.
 
         Args:
             dx: Delta X in metres.

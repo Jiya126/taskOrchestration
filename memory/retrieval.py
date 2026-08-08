@@ -112,6 +112,7 @@ class MemoryContextPack:
     def grouped(self, limit_per_group: int = 3) -> dict[str, list[RetrievedMemory]]:
         """Group ranked memories into instruction-friendly buckets."""
         groups: dict[str, list[RetrievedMemory]] = {
+            "context": [],
             "do": [],
             "avoid": [],
             "backend_facts": [],
@@ -134,6 +135,7 @@ class MemoryContextPack:
             "backend_facts": "Backend fact",
             "verification": "Verify",
             "human": "Human note",
+            "context": "Context",
         }
         lines: list[str] = []
         for category, items in self.grouped(limit_per_group).items():
@@ -145,7 +147,12 @@ class MemoryContextPack:
                     continue
                 text = item.text.strip()
                 tools = _metadata_tools(item.metadata)
-                if tools and not any(tool in text for tool in tools):
+                category = str(item.metadata.get("category", "do"))
+                if (
+                    category not in {"context", "human", "avoid"}
+                    and tools
+                    and not any(tool in text for tool in tools)
+                ):
                     text = f"{text} Backend tools: {', '.join(tools)}."
                 lines.append(f"{heading}: {text}")
         return lines
@@ -195,7 +202,20 @@ class SemanticMemoryStore(Protocol):
 
 
 class MemoryRetrievalRouter:
-    """Combine legacy memories, bundles, graph facts, and optional RAG results."""
+    """Combine legacy memories, bundles, graph facts, and optional RAG results.
+
+    Pack mode (``memory_packs`` is a list, including empty):
+      - Recall only from the selected packs' knowledge (+ bundles if enabled).
+      - Empty list → no recall (same effect as disable_memory for injection).
+      - Global ``robot_knowledge.json`` and legacy shared state are skipped.
+
+    Legacy mode (``memory_packs is None``):
+      - Previous behavior: legacy + optional bundles + default/global graph.
+
+    Bundles are write-only by default (``use_bundles=False``): the collector still
+    saves conversation/run bundles, but they are not injected into planner/executor
+    context until explicitly enabled.
+    """
 
     def __init__(
         self,
@@ -205,26 +225,70 @@ class MemoryRetrievalRouter:
         semantic_store: SemanticMemoryStore | None = None,
         known_joint_names: set[str] | None = None,
         backend: str | None = None,
+        memory_packs: list[str] | None = None,
+        pack_store: Any | None = None,
+        pack_root: str | None = None,
+        use_bundles: bool = False,
+        use_legacy: bool = True,
+        use_graph: bool = True,
     ) -> None:
         self.legacy_store = legacy_store
         self.bundle_store = bundle_store
         self.backend = backend.strip().lower() if isinstance(backend, str) and backend.strip() else None
-        self.graph_store = (
-            _default_graph_store(self.backend)
-            if graph_store is _DEFAULT_GRAPH
-            else graph_store
-        )
         self.semantic_store = semantic_store
         self.known_joint_names = {name.lower() for name in known_joint_names or ()}
+        self.use_bundles = bool(use_bundles)
+        self.use_legacy = bool(use_legacy)
+        self.use_graph = bool(use_graph)
+        self.memory_packs = (
+            [str(item).strip() for item in memory_packs if str(item).strip()]
+            if memory_packs is not None
+            else None
+        )
+        self.pack_store = pack_store
+        self.pack_graphs: list[Any] = []
+        self.pack_bundles: list[Any] = []
+
+        if self.memory_packs is not None:
+            # Pack-scoped recall only (empty packs → nothing recalled).
+            self.graph_store = None
+            self.legacy_store = None
+            self.bundle_store = None
+            if self.memory_packs:
+                store = pack_store
+                if store is None:
+                    from memory.pack_store import PackStore
+
+                    store = PackStore(pack_root or "memory/packs")
+                    self.pack_store = store
+                self.pack_graphs, self.pack_bundles = store.load_retrieval_sources(
+                    self.memory_packs, backend=self.backend
+                )
+        else:
+            self.graph_store = (
+                _default_graph_store(self.backend)
+                if graph_store is _DEFAULT_GRAPH
+                else graph_store
+            )
 
     def retrieve(self, goal: str, limit: int = 12) -> MemoryContextPack:
         """Return a structured context pack for a goal."""
         query = MemoryQuery.from_goal(goal)
         items: list[RetrievedMemory] = []
-        items.extend(self._retrieve_legacy(query))
-        items.extend(self._retrieve_bundles(query))
-        if self.graph_store is not None:
-            items.extend(self.graph_store.search(query, limit=limit))
+        if self.memory_packs is not None:
+            if self.use_graph:
+                for graph in self.pack_graphs:
+                    items.extend(graph.search(query, limit=limit))
+            if self.use_bundles:
+                for bundle_store in self.pack_bundles:
+                    items.extend(self._retrieve_bundles_from(query, bundle_store))
+        else:
+            if self.use_legacy:
+                items.extend(self._retrieve_legacy(query))
+            if self.use_bundles:
+                items.extend(self._retrieve_bundles(query))
+            if self.use_graph and self.graph_store is not None:
+                items.extend(self.graph_store.search(query, limit=limit))
         if self.semantic_store is not None:
             items.extend(self.semantic_store.search(query, limit=limit))
         if self.known_joint_names:
@@ -293,12 +357,18 @@ class MemoryRetrievalRouter:
 
     def _retrieve_bundles(self, query: MemoryQuery) -> list[RetrievedMemory]:
         """Rank richer MemoryBundle records when a BundleStore is configured."""
-        store = self.bundle_store
+        return self._retrieve_bundles_from(query, self.bundle_store)
+
+    def _retrieve_bundles_from(
+        self, query: MemoryQuery, store: Any
+    ) -> list[RetrievedMemory]:
+        """Rank bundles from one store (legacy global or a memory pack)."""
         if store is None or not hasattr(store, "iter_index") or not hasattr(store, "read"):
             return []
 
         rows = list(store.iter_index())
         items: list[RetrievedMemory] = []
+        pack_id = getattr(store, "pack_id", None)
         for recency, row in enumerate(reversed(rows)):
             row_text = " ".join(
                 [
@@ -309,7 +379,21 @@ class MemoryRetrievalRouter:
             row_content = _score_text(query, row_text)
             row_score = row_content + _recency_bonus(recency)
             bundle = store.read(str(row["bundle_id"]))
-            items.extend(_items_from_bundle(query, bundle, row_score, row_content))
+            for item in _items_from_bundle(query, bundle, row_score, row_content):
+                if pack_id or row.get("pack_id"):
+                    metadata = dict(item.metadata)
+                    metadata["pack_id"] = str(pack_id or row.get("pack_id"))
+                    items.append(
+                        RetrievedMemory(
+                            text=item.text,
+                            source=item.source,
+                            score=item.score,
+                            reason=item.reason,
+                            metadata=metadata,
+                        )
+                    )
+                else:
+                    items.append(item)
         return items
 
 
